@@ -2430,6 +2430,189 @@ button.feed-follow-plus{padding:0;cursor:pointer}
 #vcus{position:fixed;inset:0;z-index:10200;background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;animation:iosf .2s ease}
 #vcus .vc-host{display:block;width:min(100%,420px);max-height:88vh;overflow:auto;-webkit-overflow-scrolling:touch}
 </style>
+
+<style id="mio-jelly-polish">
+:root{
+  --jelly-ease:cubic-bezier(.34,1.56,.64,1);
+  --jelly-soft:cubic-bezier(.22,1.28,.36,1);
+}
+@keyframes mioJellyPop{
+  0%{transform:scale(.9)}
+  48%{transform:scale(1.06,.96)}
+  76%{transform:scale(.98,1.02)}
+  100%{transform:scale(1)}
+}
+
+/* 1. 通用果冻按钮与交互弹效 */
+button,.btn,.pill,.ios-row,.ios-account,.seg button,.app,.home-app,.w,.rc2-row,.ms-card,.ms-tile,.ms-r,.ms-nr,.ms-lr{
+  transition:transform .42s var(--jelly-ease),background-color .22s ease,opacity .2s ease,box-shadow .28s ease;
+  will-change:transform;
+}
+button:active,.btn:active,.pill:active,.ios-row:active,.ios-account:active,.seg button:active,.w:active,.rc2-row:active,.ms-card:active,.ms-tile:active,.ms-r:active,.ms-nr:active{
+  transform:scale(.93,.96)!important;
+  transition-duration:.12s!important;
+}
+.app:active,.home-app:active,.ms-ctl button:active,.ms-pill button:active,.ctc-plus:active,.ms-se:active{
+  transform:scale(.85,.9)!important;
+  transition-duration:.1s!important;
+}
+.app i,.home-app i{
+  transition:transform .44s var(--jelly-ease),box-shadow .28s ease;
+}
+.app:active i,.home-app:active i{
+  transform:scale(.86,.92);
+  transition-duration:.1s;
+}
+
+/* 2. 果冻滑杆 (input[type="range"]) */
+input[type="range"]{
+  -webkit-appearance:none!important;
+  appearance:none!important;
+  width:100%;
+  height:28px!important;
+  background:transparent!important;
+  border:0!important;
+  padding:0!important;
+  margin:0;
+  cursor:pointer;
+  touch-action:pan-y;
+}
+input[type="range"]:focus{outline:none}
+input[type="range"]::-webkit-slider-runnable-track{
+  height:9px;
+  border-radius:999px;
+  background:linear-gradient(90deg,var(--range-fill,#0a84ff) 0%,var(--range-fill,#0a84ff) var(--range-pct,50%),rgba(120,120,128,.22) var(--range-pct,50%),rgba(120,120,128,.22) 100%);
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.12);
+  transition:height .25s var(--jelly-ease);
+}
+input[type="range"]:active::-webkit-slider-runnable-track{
+  height:11px;
+}
+input[type="range"]::-webkit-slider-thumb{
+  -webkit-appearance:none!important;
+  appearance:none!important;
+  width:26px;
+  height:22px;
+  margin-top:-6.5px;
+  border-radius:999px;
+  background:rgba(255,255,255,.96);
+  border:1px solid rgba(0,0,0,.06);
+  box-shadow:0 3px 10px rgba(0,0,0,.22),inset 0 1px 1px #fff;
+  transition:transform .38s var(--jelly-ease),box-shadow .24s ease;
+}
+input[type="range"]:active::-webkit-slider-thumb{
+  margin-top:-5.5px;
+  transform:scale(1.26,.88);
+  box-shadow:0 5px 16px rgba(10,132,255,.32),inset 0 1px 1px #fff;
+}
+input[type="range"]::-moz-range-track{
+  height:9px;
+  border-radius:999px;
+  background:rgba(120,120,128,.22);
+}
+input[type="range"]::-moz-range-progress{
+  height:9px;
+  border-radius:999px;
+  background:var(--range-fill,#0a84ff);
+}
+input[type="range"]::-moz-range-thumb{
+  width:26px;
+  height:22px;
+  border-radius:999px;
+  background:#fff;
+  border:1px solid rgba(0,0,0,.06);
+  box-shadow:0 3px 10px rgba(0,0,0,.22);
+  transition:transform .38s var(--jelly-ease);
+}
+input[type="range"]:active::-moz-range-thumb{
+  transform:scale(1.26,.88);
+}
+.ms .ms-np .ms-seek input[type="range"]{
+  --range-fill:#fff;
+}
+
+/* 3. 桌面底部浮动毛玻璃 Dock 栏 (图六) */
+#v-home .dock{
+  width:calc(100% - 16px)!important;
+  max-width:520px!important;
+  margin:4px auto calc(12px + env(safe-area-inset-bottom,0px))!important;
+  padding:10px 12px!important;
+  border-radius:30px!important;
+  background:rgba(255,255,255,.52)!important;
+  -webkit-backdrop-filter:blur(24px) saturate(180%)!important;
+  backdrop-filter:blur(24px) saturate(180%)!important;
+  border:1px solid rgba(255,255,255,.68)!important;
+  box-shadow:0 10px 28px rgba(0,0,0,.10),inset 0 1px 0 rgba(255,255,255,.72)!important;
+  gap:6px!important;
+  transition:transform .42s var(--jelly-ease)!important;
+}
+[data-theme="dark"] #v-home .dock{
+  background:rgba(36,36,40,.58)!important;
+  border-color:rgba(255,255,255,.12)!important;
+  box-shadow:0 12px 32px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.10)!important;
+}
+#v-home .dock .app{
+  gap:5px!important;
+}
+#v-home .dock .app i{
+  width:50px;
+  height:50px;
+  border-radius:16px;
+}
+
+/* 4. 聊天 / 联系人 / 朋友圈 / 我的 & 音乐 Dock 栏果冻弹效 (图五) */
+#v-app .tabs,
+.ms-nav,
+.ms-se,
+.ms-mini,
+.ctc-search,
+.ctc-plus,
+.cr-cap,
+.cr-sbar{
+  transition:transform .45s var(--jelly-ease),box-shadow .3s ease,background-color .25s ease!important;
+}
+#v-app .tabs button,
+.ms-nav button,
+.cr-cap button{
+  transition:transform .42s var(--jelly-ease),background-color .28s var(--jelly-soft),color .2s ease!important;
+}
+#v-app .tabs button.on,
+.ms-nav button.on,
+.cr-cap button.on{
+  animation:mioJellyPop .46s var(--jelly-ease);
+}
+#v-app .tabs button:active,
+.ms-nav button:active,
+.cr-cap button:active{
+  transform:scale(.88,.92)!important;
+}
+</style>
+<script id="mio-jelly-range-sync">
+(function(){
+  function syncRange(el){
+    if(!el||el.type!=='range')return;
+    var min=el.min===''?0:parseFloat(el.min);
+    var max=el.max===''?100:parseFloat(el.max);
+    var val=parseFloat(el.value);
+    if(!isFinite(min))min=0;
+    if(!isFinite(max)||max<=min)max=min+100;
+    if(!isFinite(val))val=min;
+    var pct=Math.max(0,Math.min(100,((val-min)/(max-min))*100));
+    el.style.setProperty('--range-pct',pct.toFixed(2)+'%');
+  }
+  function scan(){document.querySelectorAll('input[type="range"]').forEach(syncRange);}
+  document.addEventListener('input',function(e){if(e.target&&e.target.type==='range')syncRange(e.target);},true);
+  document.addEventListener('change',function(e){if(e.target&&e.target.type==='range')syncRange(e.target);},true);
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',scan);else scan();
+  if(window.MutationObserver){
+    new MutationObserver(function(muts){
+      for(var i=0;i<muts.length;i++){
+        if(muts[i].addedNodes&&muts[i].addedNodes.length){scan();break;}
+      }
+    }).observe(document.documentElement,{childList:true,subtree:true});
+  }
+})();
+</script>
 </head>
 <body>
 <!-- XSJ-SPLASH:BEGIN -->
@@ -2468,7 +2651,7 @@ setTimeout(function(){finish(false)},7600);
     <div class="clock"><b id="hm">--:--</b><span id="dt"></span></div>
     <div class="full" id="tw"></div>
     <div id="memo-image-card" class="w wxw-card"><input id="memo-image-title" type="text" maxlength="60" placeholder="自定义标题" aria-label="自定义图片标题"><input id="memo-image-file" type="file" accept="image/*" hidden><div id="memo-image-box" role="button" tabindex="0" aria-label="点击选择图片"></div><div class="wxw" id="wxw" role="button" tabindex="0" aria-label="Set city"><div class="wxw-city" id="wxw-city">Set city</div><div class="wxw-temp" id="wxw-temp">--°</div><div class="wxw-cond"><span id="wxw-ic"></span><span id="wxw-desc">Tap to set city</span></div><div class="wxw-hl" id="wxw-hl"></div></div></div>
-    <div class="w recent-glass rc2"><div class="rc2-h"><b>Messages</b><button type="button" class="rc2-all" data-go="app">See all</button></div><div id="rc"></div></div>
+    <div class="w recent-glass rc2"><div class="rc2-h"><b>最近消息</b><button type="button" class="rc2-all" data-go="app">全部</button></div><div id="rc"></div></div>
   </div></div><div class="hp-slide">
   <div id="home-page2" style="display:none;flex:1;width:100%;max-width:560px;padding:20px 0;overflow:auto;box-sizing:border-box"><div class="clock"><b style="font-size:30px;font-weight:500;letter-spacing:.02em;visibility:hidden" aria-hidden="true">人と人の漣</b></div><div class="page2-layout"><div class="page2-left"><div class="home-app-grid" id="desktop-widgets"><button class="app home-app" data-go="diary"><i class="diary-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h9l3 3V20a1.5 1.5 0 0 1-1.5 1.5h-10A1.5 1.5 0 0 1 5 20V5a1.5 1.5 0 0 1 1-1.5Z"/><path d="M14.5 3.8V7H18M8 11h7M8 14.5h7M8 18h4"/></svg></i><span>日记</span></button><button class="app home-app" data-go="rolephones"><i class="diary-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2.5" width="14" height="19" rx="2.5"/><path d="M9 5.5h6M10 18.5h4"/><circle cx="12" cy="11" r="3.2"/><path d="m10.8 11 1 1 1.8-2"/></svg></i><span>iPhone</span></button><button class="app home-app" data-go="desktopcustom"><i class="diary-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M3 9h18M9 9v12"/><circle cx="6" cy="6" r=".6" fill="currentColor"/></svg></i><span>桌面美化</span></button><button class="app home-app" data-go="music"><i class="diary-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17V6l10-2v11"/><circle cx="7" cy="17" r="2.5"/><circle cx="17" cy="15" r="2.5"/></svg></i><span>音乐</span></button></div></div><div class="recent-search-widget" id="recent-search-widget" role="button" tabindex="0" aria-label="点击编辑搜索记录"><div class="rs-head"><b>Recent Searches</b><span>Clear All</span></div><div class="rs-row"><i class="rs-s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></i><span class="rs-t" id="rs-t0"></span></div><div class="rs-row"><i class="rs-s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></i><span class="rs-t" id="rs-t1"></span></div><div class="rs-row"><i class="rs-s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></i><span class="rs-t" id="rs-t2"></span></div></div><div class="quote-widget qw-photo" id="desktop-quote-widget"><div class="qw-text" id="qw-text" role="button" tabindex="0" aria-label="点击编辑文案"><div class="qw-l1" id="qw-l1"></div><div class="qw-l2" id="qw-l2"></div></div><div class="qw-imgs" id="qw-imgs"><div class="qw-img" data-qi="0" role="button" tabindex="0" aria-label="添加图片"></div><div class="qw-img" data-qi="1" role="button" tabindex="0" aria-label="添加图片"></div><div class="qw-img" data-qi="2" role="button" tabindex="0" aria-label="添加图片"></div></div></div></div></div></div><div class="hp-slide">
   <div id="home-page3" style="display:none;flex:1;width:100%;max-width:560px;padding:20px 0;overflow:auto;box-sizing:border-box"><div class="page3-layout">
@@ -3104,48 +3287,48 @@ setTimeout(function(){finish(false)},7600);
 </section>
 
 <section class="view" id="v-settings">
-  <div class="bar"><button class="bk" data-back>‹</button><h2>Settings</h2></div>
+  <div class="bar"><button class="bk" data-back>‹</button><h2>设置</h2></div>
   <div class="body" id="settings-main">
-    <button class="ios-account row" id="open-settings-profile" type="button" style="width:100%;text-align:left"><div class="av" id="m-av"></div><div><p id="ios-name">My Profile</p><small>Avatar, account and bio</small></div><span class="chev">›</span></button>
+    <button class="ios-account row" id="open-settings-profile" type="button" style="width:100%;text-align:left"><div class="av" id="m-av"></div><div><p id="ios-name">我的资料</p><small>头像、账号与个人简介</small></div><span class="chev">›</span></button>
     <div class="ios-group">
-      <button class="ios-row" data-setting-section="appearance"><span class="ios-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg></span><span>Appearance</span><span class="ios-value" id="ios-theme">Light</span><span class="chev">›</span></button>
-      <button class="ios-row" data-setting-section="innervoice"><span class="ios-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-4 3v-3H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path d="M8 10h8M8 13h5"/></svg></span><span>Inner Voice</span><span class="chev">›</span></button>
-      <button class="ios-row" data-setting-section="api"><span class="ios-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/></svg></span><span>Models & API</span><span class="chev">›</span></button><button class="ios-row" data-setting-section="imageapi"><span class="ios-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="8.5" cy="9" r="1.5"/><path d="m4 17 5-5 3.5 3 3-4 4.5 6"/></svg></span><span>Image Generation API</span><span class="chev">›</span></button><button class="ios-row" data-setting-section="voice"><span class="ios-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3m-4 0h8"/></svg></span><span>Voice (MiniMax)</span><span class="chev">›</span></button>
-      <button class="ios-row" data-setting-section="prompt"><span class="ios-icon" aria-hidden="true"><svg viewBox="0 0 24 24" class="filled"><path d="M12 2.5 14.4 9.6 21.5 12l-7.1 2.4L12 21.5l-2.4-7.1L2.5 12l7.1-2.4L12 2.5Z"/></svg></span><span>AI Roleplay Prompt</span><span class="chev">›</span></button><button class="ios-row" data-setting-section="memory"><span class="ios-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h8"/></svg></span><span>Memory Mode</span><span class="ios-value" id="ios-memory-mode">Traditional Memory</span><span class="chev">›</span></button>
-      <button class="ios-row" data-setting-section="system"><span class="ios-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></span><span>System (Keep Alive & Notifications)</span><span class="chev">›</span></button>
-      <button class="ios-row" data-setting-section="fball"><span class="ios-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.2"/></svg></span><span>Floating Ball</span><span class="chev">›</span></button>
-      <button class="ios-row" data-setting-section="data"><span class="ios-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v5c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 10v5c0 1.7 3.6 3 8 3s8-1.3 8-3v-5M4 15v4c0 1.7 3.6 3 8 3s8-1.3 8-3v-4"/></svg></span><span>Data & Backup</span><span class="chev">›</span></button>
+      <button class="ios-row" data-setting-section="appearance"><span class="ios-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg></span><span>外观</span><span class="ios-value" id="ios-theme">白天</span><span class="chev">›</span></button>
+      <button class="ios-row" data-setting-section="innervoice"><span class="ios-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-4 3v-3H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path d="M8 10h8M8 13h5"/></svg></span><span>心声预设</span><span class="chev">›</span></button>
+      <button class="ios-row" data-setting-section="api"><span class="ios-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/></svg></span><span>模型与 API</span><span class="chev">›</span></button><button class="ios-row" data-setting-section="imageapi"><span class="ios-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="8.5" cy="9" r="1.5"/><path d="m4 17 5-5 3.5 3 3-4 4.5 6"/></svg></span><span>生图 API</span><span class="chev">›</span></button><button class="ios-row" data-setting-section="voice"><span class="ios-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3m-4 0h8"/></svg></span><span>语音接入（MiniMax）</span><span class="chev">›</span></button>
+      <button class="ios-row" data-setting-section="prompt"><span class="ios-icon" aria-hidden="true"><svg viewBox="0 0 24 24" class="filled"><path d="M12 2.5 14.4 9.6 21.5 12l-7.1 2.4L12 21.5l-2.4-7.1L2.5 12l7.1-2.4L12 2.5Z"/></svg></span><span>AI 扮演提示词</span><span class="chev">›</span></button><button class="ios-row" data-setting-section="memory"><span class="ios-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h8"/></svg></span><span>记忆模式</span><span class="ios-value" id="ios-memory-mode">传统记忆</span><span class="chev">›</span></button>
+      <button class="ios-row" data-setting-section="system"><span class="ios-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></span><span>系统（保活与通知）</span><span class="chev">›</span></button>
+      <button class="ios-row" data-setting-section="fball"><span class="ios-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.2"/></svg></span><span>悬浮球</span><span class="chev">›</span></button>
+      <button class="ios-row" data-setting-section="data"><span class="ios-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v5c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 10v5c0 1.7 3.6 3 8 3s8-1.3 8-3v-5M4 15v4c0 1.7 3.6 3 8 3s8-1.3 8-3v-4"/></svg></span><span>数据与备份</span><span class="chev">›</span></button>
     </div>
-    <p class="note" style="padding:0 5px">Choose a category to configure its settings.</p>
+    <p class="note" style="padding:0 5px">选择一个分类以配置对应设置。</p>
   </div>
   <div class="body settings-sub" id="settings-fball" style="display:none">
-    <div class="cap">Floating Ball</div><div class="card"><label class="chk" style="margin-top:0"><input type="checkbox" id="c-fball">Show Floating Ball</label><p class="note" style="margin-top:8px">开启后屏幕上会出现可拖动的小圆球，轻点可快速切换 API 预设，或一键回到主画面。</p><div class="fb-img"><span id="c-fball-prev" class="fb-prev"></span><div class="fb-act"><button class="btn fill" id="c-fball-img" type="button">更换图片</button><button class="btn" id="c-fball-img-clear" type="button">恢复默认</button></div></div><p class="note" style="margin-top:8px">支持相册图片、图片链接和 GIF 动图（GIF 不超过 3MB）。透明背景的 PNG 或 GIF 会按图片本身的形状显示，不带底圈。</p><label class="chk"><input type="checkbox" id="c-fball-round">Crop Image to Circle</label><div style="margin-top:14px"><div style="display:flex;justify-content:space-between;font-size:13px"><span>Ball Size</span><span id="c-fball-size-v">46px</span></div><input type="range" id="c-fball-size" min="28" max="96" step="1" style="width:100%;margin-top:8px"></div><label class="chk" style="margin-top:14px"><input type="checkbox" id="c-lyrwin">Show Lyrics Window When Music Is Playing</label><p class="note" style="margin-top:8px">听歌时退出音乐 App，会出现一个可上下拖动的歌词悬浮窗；左滑或右滑可收起到屏幕边缘，点边缘小标签再展开。</p></div>
+    <div class="cap">悬浮球</div><div class="card"><label class="chk" style="margin-top:0"><input type="checkbox" id="c-fball">显示悬浮球</label><p class="note" style="margin-top:8px">开启后屏幕上会出现可拖动的小圆球，轻点可快速切换 API 预设，或一键回到主画面。</p><div class="fb-img"><span id="c-fball-prev" class="fb-prev"></span><div class="fb-act"><button class="btn fill" id="c-fball-img" type="button">更换图片</button><button class="btn" id="c-fball-img-clear" type="button">恢复默认</button></div></div><p class="note" style="margin-top:8px">支持相册图片、图片链接和 GIF 动图（GIF 不超过 3MB）。透明背景的 PNG 或 GIF 会按图片本身的形状显示，不带底圈。</p><label class="chk"><input type="checkbox" id="c-fball-round">裁剪为圆形</label><div style="margin-top:14px"><div style="display:flex;justify-content:space-between;font-size:13px"><span>悬浮球大小</span><span id="c-fball-size-v">46px</span></div><input type="range" id="c-fball-size" min="28" max="96" step="1" style="width:100%;margin-top:8px"></div><label class="chk" style="margin-top:14px"><input type="checkbox" id="c-lyrwin">播放音乐时显示歌词悬浮窗</label><p class="note" style="margin-top:8px">听歌时退出音乐 App，会出现一个可上下拖动的歌词悬浮窗；左滑或右滑可收起到屏幕边缘，点边缘小标签再展开。</p></div>
   </div>
   <div class="body settings-sub" id="settings-system" style="display:none">
-    <div class="cap">Keep Alive</div><div class="card"><label class="chk"><input type="checkbox" id="c-keepalive">Keep alive (silent background playback; show a playback card on Dynamic Island / Lock Screen)</label><p class="note">When enabled, a silent audio track loops so the system is less likely to suspend this app. Incoming character messages appear on the playback card. Tap the screen to start. Music playback takes priority. iOS may still suspend the app.</p></div>
-    <div class="cap">Message Notifications</div><div class="card"><label class="chk"><input type="checkbox" id="c-notify">Show a banner when a character replies</label><button class="btn" id="notify-perm" type="button">Enable System Notifications</button><button class="btn" id="notify-test" type="button">Send Test Notification (in 5s)</button><p class="note" id="notify-status"></p></div>
+    <div class="cap">后台保活</div><div class="card"><label class="chk"><input type="checkbox" id="c-keepalive">开启后台保活（静音循环播放，并在灵动岛/锁屏显示播放卡片）</label><p class="note">开启后会循环播放一段静音音轨，降低系统挂起应用的概率；角色发来新消息时会显示在播放卡片上。轻点屏幕即可激活，播放音乐时以音乐优先。iOS 系统仍有可能挂起应用。</p></div>
+    <div class="cap">消息通知</div><div class="card"><label class="chk"><input type="checkbox" id="c-notify">角色回复时显示顶部横幅通知</label><button class="btn" id="notify-perm" type="button">开启系统通知权限</button><button class="btn" id="notify-test" type="button">发送测试通知（5 秒后）</button><p class="note" id="notify-status"></p></div>
   </div>
   <div class="body settings-sub" id="settings-appearance" style="display:none">
-    <div class="cap">Appearance</div><div class="seg" id="c-theme"><button data-v="light">Light</button><button data-v="dark">Dark</button><button data-v="auto">System</button></div>
-    <div class="cap">Status Bar</div><div class="card"><label style="margin-top:0">顶部状态栏避让（安卓浏览器全屏用）</label><select id="c-sat"><option value="auto">自动</option><option value="0">不留白</option><option value="24">24</option><option value="28">28</option><option value="32">32</option><option value="36">36</option><option value="40">40</option><option value="44">44</option><option value="48">48</option></select><p class="note">安卓浏览器「完整全屏」时，系统状态栏盖住聊天顶栏的话，选一个高度（小米常见 28–36）。只对当前这台设备生效；iOS 不需要。</p></div>
-    <div class="cap">Font</div><div class="card">
-      <label style="margin-top:0">Current Font</label><select id="font-select"></select>
-      <div class="font-preview" id="font-preview">Font预览 Aa 你好，世界 1234567890</div>
-      <div style="display:flex;gap:8px;margin-top:10px"><button class="btn" id="font-file" type="button" style="margin:0;flex:1">Import Font File</button><button class="btn" id="font-url" type="button" style="margin:0;flex:1">Paste Font URL</button></div>
-      <button class="btn del" id="font-del" type="button">Delete Selected Custom Font</button>
-      <label>Font Size: <b id="font-scale-v">100%</b></label><input type="range" id="font-scale" min="80" max="140" step="2" style="width:100%;padding:0;border:0;background:none">
-      <button class="btn" id="font-scale-reset" type="button">Reset Font Size</button>
-      <p class="note">支持 ttf、otf、woff、woff2。Font文件和字号只保存在本机。链接需要对方服务器允许跨域读取。字号在 iOS Safari 里对整体文字生效，个别固定字号的小字可能不跟着变。</p>
+    <div class="cap">外观</div><div class="seg" id="c-theme"><button data-v="light">白天</button><button data-v="dark">夜间</button><button data-v="auto">跟随系统</button></div>
+    <div class="cap">状态栏</div><div class="card"><label style="margin-top:0">顶部状态栏避让（安卓浏览器全屏用）</label><select id="c-sat"><option value="auto">自动</option><option value="0">不留白</option><option value="24">24</option><option value="28">28</option><option value="32">32</option><option value="36">36</option><option value="40">40</option><option value="44">44</option><option value="48">48</option></select><p class="note">安卓浏览器「完整全屏」时，系统状态栏盖住聊天顶栏的话，选一个高度（小米常见 28–36）。只对当前这台设备生效；iOS 不需要。</p></div>
+    <div class="cap">字体</div><div class="card">
+      <label style="margin-top:0">当前字体</label><select id="font-select"></select>
+      <div class="font-preview" id="font-preview">字体预览 Aa 你好，世界 1234567890</div>
+      <div style="display:flex;gap:8px;margin-top:10px"><button class="btn" id="font-file" type="button" style="margin:0;flex:1">导入字体文件</button><button class="btn" id="font-url" type="button" style="margin:0;flex:1">粘贴字体链接</button></div>
+      <button class="btn del" id="font-del" type="button">删除所选自定义字体</button>
+      <label>字体大小：<b id="font-scale-v">100%</b></label><input type="range" id="font-scale" min="80" max="140" step="2" style="width:100%;padding:0;border:0;background:none">
+      <button class="btn" id="font-scale-reset" type="button">重置字体大小</button>
+      <p class="note">支持 ttf、otf、woff、woff2。字体文件和字号只保存在本机。链接需要对方服务器允许跨域读取。字号在 iOS Safari 里对整体文字生效，个别固定字号的小字可能不跟着变。</p>
     </div>
-    <div class="cap">Font Presets</div><div id="pz-font"></div><p class="note">Tap a preset to apply it. Presets save both font and size.</p>
-    <div class="cap">Desktop Text Color</div><div class="card">
+    <div class="cap">字体预设</div><div id="pz-font"></div><p class="note">轻点预设即可应用，预设会同时保存字体与字号。</p>
+    <div class="cap">桌面文字颜色</div><div class="card">
       <div style="display:flex;align-items:center;gap:12px"><input type="color" id="dtc-input" style="width:56px;height:38px;padding:0;border:0;background:none;flex:none"><div style="flex:1;min-width:0"><div style="font-size:15px">桌面软件名称颜色</div><div class="note" id="dtc-state" style="margin:2px 0 0">跟随日夜间</div></div></div>
       <button class="btn" id="dtc-reset" type="button">恢复跟随日夜间</button>
       <p class="note">只改桌面上的软件名称（含底部栏），不影响小组件和软件图标。没设置自定义颜色时，白天用深色、夜间用浅色。</p><div style="display:flex;align-items:center;gap:12px;margin-top:14px"><input type="color" id="dtm-input" style="width:56px;height:38px;padding:0;border:0;background:none;flex:none"><div style="flex:1 1 0;min-width:0;white-space:nowrap"><div style="font-size:15px">桌面时间颜色</div><div class="note" id="dtm-state" style="margin:2px 0 0">默认</div></div><button class="btn" id="dtm-reset" type="button" style="margin:0;flex:none;width:auto;min-width:0;padding:8px 14px;white-space:nowrap">恢复</button></div><div style="display:flex;align-items:center;gap:12px;margin-top:14px"><input type="color" id="ddt-input" style="width:56px;height:38px;padding:0;border:0;background:none;flex:none"><div style="flex:1 1 0;min-width:0;white-space:nowrap"><div style="font-size:15px">桌面日期颜色</div><div class="note" id="ddt-state" style="margin:2px 0 0">默认</div></div><button class="btn" id="ddt-reset" type="button" style="margin:0;flex:none;width:auto;min-width:0;padding:8px 14px;white-space:nowrap">恢复</button></div>
     </div>
   </div>
   <div class="body settings-sub" id="settings-innervoice" style="display:none">
-    <div class="cap">Inner Voice Presets</div><div class="card">
+    <div class="cap">心声预设</div><div class="card">
       <label style="margin-top:0">心声预设</label><select id="vc-sel"></select>
       <div class="vc-row"><button class="btn" id="vc-new" type="button">新建</button><button class="btn" id="vc-ren" type="button">重命名</button><button class="btn del" id="vc-del" type="button">删除</button></div>
       <div class="vc-row"><button class="btn" id="vc-exp" type="button">导出当前预设</button><button class="btn" id="vc-imp" type="button">导入到当前预设</button></div>
@@ -3162,48 +3345,48 @@ setTimeout(function(){finish(false)},7600);
     </div>
   </div>
   <div class="body settings-sub" id="settings-api" style="display:none">
-    <div class="cap">API Settings</div><div class="card">
-      <label style="margin-top:0">API Base URL (OpenAI-compatible)</label><input id="c-base" placeholder="https://api.openai.com/v1">
-      <label>API Key</label><input id="c-key" type="password" placeholder="sk-...">
-      <label>Model ID</label><div style="display:flex;flex-direction:column;gap:8px"><input id="c-model" placeholder="Enter a model ID manually" style="width:100%;min-width:0"><button class="btn" id="pull-models" type="button" style="white-space:nowrap;width:100%;margin:0">Fetch Models</button></div><label style="margin-top:10px">Available Models (tap to select)</label><select id="c-model-select" style="width:100%;padding:13px;border:1px solid var(--line);border-radius:12px;background:var(--fld);color:var(--text)"><option value="">Fetch models first</option></select><p class="note" id="models-result">Enter the API URL and key, then tap “Fetch Models”. Select a model below when ready.</p>
-      <div style="display:none"><label>已保存的 API Presets</label><div style="display:flex;gap:8px;align-items:center"><select id="api-preset-select" style="flex:1;min-width:0;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--fld);color:var(--text)"><option value="">选择已保存预设</option></select><button class="btn" id="api-preset-load" type="button">使用</button></div><div style="margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--fld)"><label for="api-preset-name" style="display:block;margin:0 0 7px;font-weight:600;color:var(--text)">新预设名称</label><input id="api-preset-name" type="text" autocomplete="off" placeholder="例如：我的主力模型 API" style="display:block;width:100%;box-sizing:border-box;min-width:0;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);font-size:16px"><p class="note" style="margin:6px 0 10px">先在这里输入名称，再点下面的保存按钮。保存后下次可直接从上方列表选择。</p><div style="display:flex;gap:8px"><button class="btn fill" id="api-preset-save" type="button" style="flex:1">保存为预设</button><button class="btn" id="api-preset-delete" type="button">删除所选</button></div></div></div><div class="cap" style="margin-top:16px">API Presets</div><div id="pz-api"></div>
-      <div class="cap" style="margin-top:18px">Secondary API (optional, for memory summaries)</div><p class="note">Used for automatic or manual chat-memory summaries. Leave blank to use the primary API.</p><label>Secondary API URL</label><input id="c-secondary-base" placeholder="Leave blank to use primary API URL"><label>Secondary API Key</label><input id="c-secondary-key" type="password" placeholder="Leave blank to use primary API key"><label>Secondary API Model ID</label><input id="c-secondary-model" placeholder="Leave blank to use primary model ID">
-<div style="display:flex;gap:8px;margin-top:10px"><button class="btn" id="pull-sec-models" type="button" style="white-space:nowrap;margin:0">Fetch Models</button></div><label style="margin-top:10px">Available Models (tap to select)</label><select id="c-sec-model-select" style="width:100%;padding:13px;border:1px solid var(--line);border-radius:12px;background:var(--fld);color:var(--text)"><option value="">Fetch models first</option></select><p class="note" id="sec-models-result">Blank URL/key fields use the primary API. Fetch models and select one from the list.</p>
-<div style="display:none"><label>已保存的副 API Presets</label><div style="display:flex;gap:8px;align-items:center"><select id="sec-preset-select" style="flex:1;min-width:0;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--fld);color:var(--text)"><option value="">选择已保存预设</option></select><button class="btn" id="sec-preset-load" type="button" style="margin:0">使用</button></div><div style="margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--fld)"><label for="sec-preset-name" style="display:block;margin:0 0 7px;font-weight:600;color:var(--text)">新预设名称</label><input id="sec-preset-name" type="text" autocomplete="off" placeholder="例如：便宜的总结模型" style="display:block;width:100%;box-sizing:border-box;min-width:0;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);font-size:16px"><div style="display:flex;gap:8px;margin-top:10px"><button class="btn fill" id="sec-preset-save" type="button" style="flex:1">保存为预设</button><button class="btn" id="sec-preset-delete" type="button">删除所选</button></div></div></div><div class="cap" style="margin-top:16px">副 API Presets</div><div id="pz-sec"></div>
-      <label>Temperature</label><input id="c-temp" type="number" step="0.1" min="0" max="2">
-      <label>Number of Previous Messages</label><input id="c-hist" type="number" min="0" max="100">
-      <label class="chk" style="margin-top:16px"><input type="checkbox" id="c-stream">Streaming Output</label>
+    <div class="cap">模型与 API 设置</div><div class="card">
+      <label style="margin-top:0">API 接口地址（兼容 OpenAI）</label><input id="c-base" placeholder="https://api.openai.com/v1">
+      <label>API 密钥（Key）</label><input id="c-key" type="password" placeholder="sk-...">
+      <label>模型 ID</label><div style="display:flex;flex-direction:column;gap:8px"><input id="c-model" placeholder="手动输入模型 ID" style="width:100%;min-width:0"><button class="btn" id="pull-models" type="button" style="white-space:nowrap;width:100%;margin:0">拉取模型</button></div><label style="margin-top:10px">可选模型（点选）</label><select id="c-model-select" style="width:100%;padding:13px;border:1px solid var(--line);border-radius:12px;background:var(--fld);color:var(--text)"><option value="">请先拉取模型</option></select><p class="note" id="models-result">填写 API 地址和密钥后点击「拉取模型」，再从下方列表选择模型。</p>
+      <div style="display:none"><label>已保存的 API 预设</label><div style="display:flex;gap:8px;align-items:center"><select id="api-preset-select" style="flex:1;min-width:0;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--fld);color:var(--text)"><option value="">选择已保存预设</option></select><button class="btn" id="api-preset-load" type="button">使用</button></div><div style="margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--fld)"><label for="api-preset-name" style="display:block;margin:0 0 7px;font-weight:600;color:var(--text)">新预设名称</label><input id="api-preset-name" type="text" autocomplete="off" placeholder="例如：我的主力模型 API" style="display:block;width:100%;box-sizing:border-box;min-width:0;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);font-size:16px"><p class="note" style="margin:6px 0 10px">先在这里输入名称，再点下面的保存按钮。保存后下次可直接从上方列表选择。</p><div style="display:flex;gap:8px"><button class="btn fill" id="api-preset-save" type="button" style="flex:1">保存为预设</button><button class="btn" id="api-preset-delete" type="button">删除所选</button></div></div></div><div class="cap" style="margin-top:16px">API 预设</div><div id="pz-api"></div>
+      <div class="cap" style="margin-top:18px">副 API（可选，用于记忆总结）</div><p class="note">用于自动或手动总结聊天记忆；留空则默认使用主 API。</p><label>副 API 地址</label><input id="c-secondary-base" placeholder="留空则使用主 API 地址"><label>副 API 密钥</label><input id="c-secondary-key" type="password" placeholder="留空则使用主 API 密钥"><label>副 API 模型 ID</label><input id="c-secondary-model" placeholder="留空则使用主模型 ID">
+<div style="display:flex;gap:8px;margin-top:10px"><button class="btn" id="pull-sec-models" type="button" style="white-space:nowrap;margin:0">拉取模型</button></div><label style="margin-top:10px">可选模型（点选）</label><select id="c-sec-model-select" style="width:100%;padding:13px;border:1px solid var(--line);border-radius:12px;background:var(--fld);color:var(--text)"><option value="">请先拉取模型</option></select><p class="note" id="sec-models-result">地址或密钥留空时将沿用主 API；拉取后请从列表中选择模型。</p>
+<div style="display:none"><label>已保存的副 API 预设</label><div style="display:flex;gap:8px;align-items:center"><select id="sec-preset-select" style="flex:1;min-width:0;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--fld);color:var(--text)"><option value="">选择已保存预设</option></select><button class="btn" id="sec-preset-load" type="button" style="margin:0">使用</button></div><div style="margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--fld)"><label for="sec-preset-name" style="display:block;margin:0 0 7px;font-weight:600;color:var(--text)">新预设名称</label><input id="sec-preset-name" type="text" autocomplete="off" placeholder="例如：便宜的总结模型" style="display:block;width:100%;box-sizing:border-box;min-width:0;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);font-size:16px"><div style="display:flex;gap:8px;margin-top:10px"><button class="btn fill" id="sec-preset-save" type="button" style="flex:1">保存为预设</button><button class="btn" id="sec-preset-delete" type="button">删除所选</button></div></div></div><div class="cap" style="margin-top:16px">副 API 预设</div><div id="pz-sec"></div>
+      <label>随机性（Temperature）</label><input id="c-temp" type="number" step="0.1" min="0" max="2">
+      <label>携带历史消息条数</label><input id="c-hist" type="number" min="0" max="100">
+      <label class="chk" style="margin-top:16px"><input type="checkbox" id="c-stream">流式输出</label>
       <label class="chk" style="margin-top:10px"><input type="checkbox" id="c-rsn">显示思维链（模型返回时才有）</label>
 </div>
-      <button class="btn fill" id="test">Test Connection</button><p class="note" id="tres">Direct browser requests require CORS support. Otherwise, use your own proxy.</p>
+      <button class="btn fill" id="test">测试连接</button><p class="note" id="tres">浏览器直连需要接口支持跨域（CORS），否则请使用代理地址。</p>
     </div>
   </div>
   <div class="body settings-sub" id="settings-voice" style="display:none">
-    <div class="cap">Voice Mode</div><div class="card"><label class="chk" style="margin-top:0"><input id="c-voice-enabled" type="checkbox">Enable Real Voice (MiniMax)</label><p class="note" style="margin-top:8px">When disabled, voice messages show an expandable text waveform without synthesized audio. When enabled and saved, MiniMax generates audio for sent voice messages. An API key is required.</p></div><div class="cap">MiniMax Speech Synthesis</div><p class="note">从聊天左侧「＋」菜单发送我方语音；对方的文字回复也可以点「转语音」。</p>
-    <div class="card"><label style="margin-top:0">API URL</label><input id="c-voice-base" placeholder="https://api.minimax.io/v1">
-    <label>API Key</label><input id="c-voice-key" type="password" placeholder="MiniMax API Key">
-    <label>Group ID (if required)</label><input id="c-voice-group" placeholder="可选，按你的 MiniMax 账号要求填写">
-    <label>Voice Model</label><input id="c-voice-model" placeholder="speech-02-turbo">
-    <label>Voice ID</label><input id="c-voice-id" placeholder="female-shaonv，例如系统支持的音色 ID">
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><label>Speed (0.5–2)</label><input id="c-voice-speed" type="number" min="0.5" max="2" step="0.1"></div><div><label>Volume (0–2)</label><input id="c-voice-vol" type="number" min="0" max="2" step="0.1"></div><div><label>Pitch (-12–12)</label><input id="c-voice-pitch" type="number" min="-12" max="12" step="1"></div></div>
-    <button class="btn fill" id="save-voice-settings" type="button">Save Voice Settings</button><button class="btn" id="test-voice" type="button">Test Voice</button>
-    <hr style="border:0;border-top:1px solid var(--line);margin:18px 0"><div class="cap" style="margin-top:0">Voice Worldbook</div><p class="note">可以专门写角色说话的语气、停顿、情绪与音色要求。保存后作为普通世界书参与提示词注入。</p><button class="btn" id="add-voice-world" type="button">＋ Add Voice Worldbook</button><button class="btn" id="manage-voice-worlds" type="button">View / Manage Worldbooks</button>
+    <div class="cap">语音模式</div><div class="card"><label class="chk" style="margin-top:0"><input id="c-voice-enabled" type="checkbox">开启真实语音（MiniMax）</label><p class="note" style="margin-top:8px">关闭时，语音消息仅显示可展开文字的波形条，不合成真实音频；开启并保存后，将通过 MiniMax 合成真实语音（需填写 API Key）。</p></div><div class="cap">MiniMax 语音合成</div><p class="note">从聊天左侧「＋」菜单发送我方语音；对方的文字回复也可以点「转语音」。</p>
+    <div class="card"><label style="margin-top:0">接口地址（API URL）</label><input id="c-voice-base" placeholder="https://api.minimax.io/v1">
+    <label>API 密钥（Key）</label><input id="c-voice-key" type="password" placeholder="MiniMax API Key">
+    <label>Group ID（如需）</label><input id="c-voice-group" placeholder="可选，按你的 MiniMax 账号要求填写">
+    <label>语音模型</label><input id="c-voice-model" placeholder="speech-02-turbo">
+    <label>音色 ID</label><input id="c-voice-id" placeholder="female-shaonv，例如系统支持的音色 ID">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><label>语速（0.5–2）</label><input id="c-voice-speed" type="number" min="0.5" max="2" step="0.1"></div><div><label>音量（0–2）</label><input id="c-voice-vol" type="number" min="0" max="2" step="0.1"></div><div><label>音调（-12–12）</label><input id="c-voice-pitch" type="number" min="-12" max="12" step="1"></div></div>
+    <button class="btn fill" id="save-voice-settings" type="button">保存语音设置</button><button class="btn" id="test-voice" type="button">测试语音</button>
+    <hr style="border:0;border-top:1px solid var(--line);margin:18px 0"><div class="cap" style="margin-top:0">语音世界书</div><p class="note">可以专门写角色说话的语气、停顿、情绪与音色要求。保存后作为普通世界书参与提示词注入。</p><button class="btn" id="add-voice-world" type="button">＋ 新建语音世界书</button><button class="btn" id="manage-voice-worlds" type="button">查看 / 管理世界书</button>
     </div>
   </div>
-  <div class="body settings-sub" id="settings-prompt" style="display:none"><div class="cap">Global AI Roleplay Prompt</div><p class="note">Shared rules for all characters, sent alongside each contact’s persona prompt.</p><div class="card"><p class="note" style="margin:0 0 12px">全局提示词已经合并进第四页的「预设」App（线上预设里的模块）。原来写在这里的内容，现在是预设「水的预设」里的 The-World 模块。</p><button class="btn fill" data-go="preset">打开预设</button></div></div>
+  <div class="body settings-sub" id="settings-prompt" style="display:none"><div class="cap">全局 AI 扮演提示词</div><p class="note">所有角色共用的基础规则，会与各联系人的人设提示词一并发送。</p><div class="card"><p class="note" style="margin:0 0 12px">全局提示词已经合并进第四页的「预设」App（线上预设里的模块）。原来写在这里的内容，现在是预设「水的预设」里的 The-World 模块。</p><button class="btn fill" data-go="preset">打开预设</button></div></div>
   <div class="body settings-sub" id="settings-memory" style="display:none">
-    <div class="mem-hero"><div class="mem-kicker">MEMORY SYSTEM</div><div class="mem-title">Memory Center</div><p class="mem-copy">Choose how memory is used in conversations, then configure vector search. Memory content is managed separately in each chat’s Chat Settings.</p></div>
-    <div class="mem-section"><div class="mem-section-title">Memory Mode</div><p class="note" style="margin-top:3px">Choose the global default. Existing content in the other mode will not be deleted.</p>
-      <label class="mem-mode" for="memory-mode-traditional"><input type="radio" name="memory-mode" value="traditional" id="memory-mode-traditional"><span><strong>Traditional Memory <span class="mem-tag">Stable · Direct</span></strong><small>Includes fixed memories in the prompt; ideal for character profiles, relationship context, and long-term agreements.</small></span></label>
-      <label class="mem-mode" for="memory-mode-vector"><input type="radio" name="memory-mode" value="vector" id="memory-mode-vector"><span><strong>向量记忆 <span class="mem-tag">Semantic Search</span></strong><small>Retrieves relevant memories based on the current conversation; useful for many experiences. Requires an Embedding API.</small></span></label>
+    <div class="mem-hero"><div class="mem-kicker">记忆系统</div><div class="mem-title">记忆中心</div><p class="mem-copy">选择对话中使用的记忆方式，并配置向量检索参数；具体记忆内容请在各聊天的「聊天设置」中单独管理。</p></div>
+    <div class="mem-section"><div class="mem-section-title">记忆模式</div><p class="note" style="margin-top:3px">选择全局默认记忆模式，切换不会删除另一模式下的已有内容。</p>
+      <label class="mem-mode" for="memory-mode-traditional"><input type="radio" name="memory-mode" value="traditional" id="memory-mode-traditional"><span><strong>传统记忆 <span class="mem-tag">稳定 · 直连</span></strong><small>将固定记忆直接写入提示词，适合角色背景、关系设定与长期约定。</small></span></label>
+      <label class="mem-mode" for="memory-mode-vector"><input type="radio" name="memory-mode" value="vector" id="memory-mode-vector"><span><strong>向量记忆 <span class="mem-tag">语义检索</span></strong><small>根据当前对话语义检索相关记忆，适合经历较多时使用（需配置向量接口）。</small></span></label>
     </div>
-    <div class="mem-section" id="vector-connection-card"><div class="mem-section-title">Vector Model Connection</div><p class="note" style="margin-top:3px">You can set a separate vector service URL and key. Leave blank to use the URL and key from Models & API.</p>
-      <div class="mem-field"><label for="c-embedding-base">Embedding 接口地址</label><input id="c-embedding-base" placeholder="留空则使用主 API，例如 https://api.openai.com/v1" autocomplete="url"></div>
-      <div class="mem-field"><label for="c-embedding-key">Embedding API Key</label><input id="c-embedding-key" type="password" placeholder="Leave blank to use primary API key" autocomplete="off"></div>
-      <div class="mem-field"><label for="c-embedding-model">Embedding 模型</label><input id="c-embedding-model" placeholder="拉取后选择，或手动填写Model ID" autocomplete="off"></div>
-      <div class="mem-actions"><button class="btn" id="pull-embedding-models" type="button">Fetch Models列表</button><button class="btn" id="use-main-embedding-api" type="button">使用主 API</button></div>
-      <div class="mem-field"><label for="c-embedding-model-select">可选模型</label><select id="c-embedding-model-select"><option value="">Fetch models first</option></select></div>
-      <p class="mem-status" id="embedding-models-result">填写向量接口地址和 Key 后点击「Fetch Models列表」。模型列表能被获取，不代表每个模型都支持 Embedding；最终以实际接口响应为准。</p>
+    <div class="mem-section" id="vector-connection-card"><div class="mem-section-title">向量模型连接</div><p class="note" style="margin-top:3px">可单独设置向量服务地址与密钥；留空则沿用「模型与 API」中的配置。</p>
+      <div class="mem-field"><label for="c-embedding-base">向量接口地址</label><input id="c-embedding-base" placeholder="留空则使用主 API，例如 https://api.openai.com/v1" autocomplete="url"></div>
+      <div class="mem-field"><label for="c-embedding-key">向量 API 密钥</label><input id="c-embedding-key" type="password" placeholder="留空则使用主 API 密钥" autocomplete="off"></div>
+      <div class="mem-field"><label for="c-embedding-model">向量模型</label><input id="c-embedding-model" placeholder="拉取后选择，或手动填写模型 ID" autocomplete="off"></div>
+      <div class="mem-actions"><button class="btn" id="pull-embedding-models" type="button">拉取模型列表</button><button class="btn" id="use-main-embedding-api" type="button">使用主 API</button></div>
+      <div class="mem-field"><label for="c-embedding-model-select">可选模型</label><select id="c-embedding-model-select"><option value="">请先拉取模型</option></select></div>
+      <p class="mem-status" id="embedding-models-result">填写向量接口地址和 Key 后点击「拉取模型列表」。模型列表能被获取，不代表每个模型都支持 Embedding；最终以实际接口响应为准。</p>
     </div>
     <div class="mem-section" id="vector-retrieval-card"><div class="mem-section-title">检索范围</div><p class="note" style="margin-top:3px">每次回复最多取回多少条相关记忆，以及相似度达到多少才会被取回。</p>
       <div class="mem-grid">
@@ -3212,23 +3395,23 @@ setTimeout(function(){finish(false)},7600);
       </div>
       <p class="mem-status">阈值越高越严格，不相关的记忆不会被带入；太高则可能一条都取不到。text-embedding-3-small 下相关内容多在 0.3–0.5，建议 0.35–0.45。</p>
     </div>
-    <button class="btn fill mem-primary" id="save-memory-settings">保存记忆Settings</button>
+    <button class="btn fill mem-primary" id="save-memory-settings">保存记忆设置</button>
   </div>
   <div class="body settings-sub" id="settings-profile" style="display:none">
-    <div class="cap">My Profile</div><div class="card">
+    <div class="cap">我的资料</div><div class="card">
       <div class="profile-avatar-row"><button class="av" id="m-av-edit"></button><span class="note">点击头像更换</span></div>
-      <label>名字</label><input id="m-name" placeholder="My Name">
-      <label>Username (@)</label><input id="m-handle">
-      <label>Bio (shown on your profile and shared with characters)</label><textarea id="m-bio" rows="3"></textarea>
+      <label>名字</label><input id="m-name" placeholder="我的名字">
+      <label>用户名（@）</label><input id="m-handle">
+      <label>个人简介（显示在主页并同步给角色）</label><textarea id="m-bio" rows="3"></textarea>
     </div>
   </div>
   <div class="body settings-sub" id="settings-imageapi" style="display:none">
-    <div class="cap">Image Generation API</div><div class="card">
-      <label class="chk"><input type="checkbox" id="c-image-enabled">Allow characters to send AI-generated images</label>
-      <p class="note">When disabled, characters can only send text. You can still upload images in chat. Image settings are saved separately from the chat model API.</p>
-      <label>Image Provider</label><select id="c-image-provider" style="width:100%;padding:13px;border:1px solid var(--line);border-radius:12px;background:var(--fld);color:var(--text)"><option value="gpt">GPT / OpenAI-compatible API</option><option value="novelai">NovelAI</option></select>
+    <div class="cap">生图 API</div><div class="card">
+      <label class="chk"><input type="checkbox" id="c-image-enabled">允许角色发送 AI 生成的图片</label>
+      <p class="note">关闭后角色只能发送文字，你仍可在聊天中上传图片。生图设置与对话模型 API 独立保存。</p>
+      <label>生图服务商</label><select id="c-image-provider" style="width:100%;padding:13px;border:1px solid var(--line);border-radius:12px;background:var(--fld);color:var(--text)"><option value="gpt">GPT / OpenAI-compatible API</option><option value="novelai">NovelAI</option></select>
       <div id="image-gpt-fields">
-        <label>GPT Image Proxy / API URL</label><input id="c-image-base" placeholder="https://api.openai.com/v1"><label>GPT Image API Key</label><input id="c-image-key" type="password" placeholder="填写独立的生图 Key"><label>GPT 生图Model ID</label><input id="c-image-model" placeholder="gpt-image-1">
+        <label>GPT 生图接口 / 代理地址</label><input id="c-image-base" placeholder="https://api.openai.com/v1"><label>GPT 生图 API 密钥</label><input id="c-image-key" type="password" placeholder="填写独立的生图 Key"><label>GPT 生图模型 ID</label><input id="c-image-model" placeholder="gpt-image-1">
         <label>正向提示词前缀</label><textarea id="c-gpt-positive" rows="3" placeholder="例如：高质量插画，细节丰富，电影级光影……"></textarea><label>反向提示词 / 不希望出现的内容</label><textarea id="c-gpt-negative" rows="3" placeholder="例如：模糊、低清晰度、文字、水印、畸形手指……"></textarea><label>补充细节提示词</label><textarea id="c-gpt-detail" rows="3" placeholder="可填写画风、构图、镜头、光线等固定要求"></textarea>
         <label>图片尺寸</label><select id="c-gpt-size" style="width:100%;padding:13px;border:1px solid var(--line);border-radius:12px;background:var(--fld);color:var(--text)"><option value="1024x1024">1024 × 1024（正方形）</option><option value="1024x1536">1024 × 1536（竖图）</option><option value="1536x1024">1536 × 1024（横图）</option><option value="auto">自动</option></select>
         <label>质量</label><select id="c-gpt-quality" style="width:100%;padding:13px;border:1px solid var(--line);border-radius:12px;background:var(--fld);color:var(--text)"><option value="auto">自动</option><option value="low">低</option><option value="medium">中</option><option value="high">高</option></select><label>风格（服务商支持时生效）</label><select id="c-gpt-style" style="width:100%;padding:13px;border:1px solid var(--line);border-radius:12px;background:var(--fld);color:var(--text)"><option value="">默认</option><option value="vivid">Vivid / 鲜明</option><option value="natural">Natural / 自然</option></select><label>每次生成张数</label><input id="c-gpt-n" type="number" min="1" max="4" value="1"><p class="note">标准 GPT Images API 没有通用的 negative_prompt 参数；这里会把反向提示词合并进请求文本。不同中转站支持的尺寸、质量和风格参数可能不同。</p>
@@ -3240,14 +3423,14 @@ setTimeout(function(){finish(false)},7600);
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><label>宽度</label><input id="c-nai-width" type="number" min="64" max="2048" step="64"></div><div><label>高度</label><input id="c-nai-height" type="number" min="64" max="2048" step="64"></div><div><label>提示词引导强度（Scale）</label><input id="c-nai-scale" type="number" min="0" max="20" step="0.5"></div><div><label>步数（Steps）</label><input id="c-nai-steps" type="number" min="1" max="50"></div></div>
         <label>采样器（Sampler）</label><select id="c-nai-sampler" style="width:100%;padding:13px;border:1px solid var(--line);border-radius:12px;background:var(--fld);color:var(--text)"><option value="k_euler_ancestral">Euler Ancestral</option><option value="k_euler">Euler</option><option value="k_dpmpp_2s_ancestral">DPM++ 2S Ancestral</option><option value="k_dpmpp_2m">DPM++ 2M</option><option value="k_dpmpp_sde">DPM++ SDE</option></select><label>CFG Rescale</label><input id="c-nai-cfgrescale" type="number" min="0" max="1" step="0.05"><label>Seed（留空为随机）</label><input id="c-nai-seed" type="number" min="0" placeholder="随机"><label class="chk"><input type="checkbox" id="c-nai-sm">启用 SM</label><label class="chk"><input type="checkbox" id="c-nai-sm-dyn">启用 SM Dynamic</label><p class="note">NovelAI 参数会发送给兼容的接口；不同模型/中转站对参数支持不完全一致。浏览器直连也可能受 CORS 限制。</p>
       </div>
-      <label style="margin-top:14px">生图 API Presets</label><div id="pz-img"></div>
+      <label style="margin-top:14px">生图 API 预设</label><div id="pz-img"></div>
       <button class="btn" id="test-imageapi" type="button">测试生图配置</button>
       <div id="test-imageapi-out" class="note" style="min-height:0;word-break:break-all"></div>
-      <button class="btn fill" id="save-imageapi">保存生图Settings</button>
+      <button class="btn fill" id="save-imageapi">保存生图设置</button>
     </div>
   </div>
   <div class="body settings-sub" id="settings-data" style="display:none">
-    <div class="cap">Data & Backup</div><div class="card">
+    <div class="cap">数据与备份</div><div class="card">
       <button class="btn" id="exp" style="margin-top:0">导出 JSON 备份</button><button class="btn" id="expzip">导出 ZIP 备份</button><button class="btn" id="imp">导入 JSON / ZIP 备份</button>
       <p class="note">备份文件包含 API Key，请妥善保管。</p>
     </div>
@@ -6465,7 +6648,7 @@ async function generateImage(prompt,opt){
 
 
 async function embedText(text){
- const c=S.cfg,base=(c.embeddingBase||c.base||'').trim().replace(/\/+$/,''),key=(c.embeddingKey||c.key||'').trim();if(!base)throw new Error('请先配置 Embedding 接口地址');if(!key)throw new Error('请先配置 Embedding API Key');
+ const c=S.cfg,base=(c.embeddingBase||c.base||'').trim().replace(/\/+$/,''),key=(c.embeddingKey||c.key||'').trim();if(!base)throw new Error('请先配置 向量接口地址');if(!key)throw new Error('请先配置 向量 API 密钥');
  const res=await fetch(base+'/embeddings',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},body:JSON.stringify({model:c.embeddingModel||'text-embedding-3-small',input:text})});
  if(!res.ok)throw new Error('Embedding API HTTP '+res.status);const j=await res.json();const v=j.data&&j.data[0]&&j.data[0].embedding;if(!Array.isArray(v))throw new Error('Embedding 返回格式不正确');return v;
 }
@@ -6637,14 +6820,14 @@ function rChatMemory(){
   $('#cs-save-summary-instruction').onclick=()=>{cc.summaryInstruction=$('#cs-summary-instruction').value;save();toast('自定义总结指令已保存')};
   $('#cs-auto-summary').onchange=e=>{cc.autoSummary=e.target.checked;save()};$('#cs-summary-interval').onchange=e=>{cc.summaryInterval=Math.max(20,Math.min(2000,Number(e.target.value)||200));save()};$('#cs-ctx-n').onchange=e=>{const v=Math.round(Number(e.target.value));cc.ctxN=v>0?Math.min(1000,v):0;if(!cc.ctxN)e.target.value='';save();toast(cc.ctxN?'上下文读取 '+cc.ctxN+' 条':'已改用全局设置')};
   $('#cs-summary-now').onclick=async()=>{const btn=$('#cs-summary-now');if(window.__sumBusy)return toast('正在生成中，请稍等');const a=Math.max(1,Number($('#cs-summary-start').value)||1),b=Math.min((S.chats[cur]||[]).length,Number($('#cs-summary-end').value)||((S.chats[cur]||[]).length));if(b<a)return toast('结束序号不能小于起始序号');window.__sumBusy=1;const t0=Date.now(),lab=btn.textContent;btn.disabled=true;btn.style.opacity='.55';const tick=()=>{btn.textContent='生成中… 已等待 '+Math.floor((Date.now()-t0)/1000)+' 秒'};tick();const iv=setInterval(tick,1000);toast('开始生成记忆条目，请稍等，不用重复点击');try{const count=await summarizeRange(cur,a-1,b,false);toast('已生成记忆条目（读取 '+count+' 条消息）');rChatMemory()}catch(e){toast('记忆总结失败：'+e.message)}finally{clearInterval(iv);window.__sumBusy=0;if(btn.isConnected){btn.disabled=false;btn.style.opacity='';btn.textContent=lab}}};
-  $('#cs-vector-add').onclick=async()=>{const text=$('#cs-vector-new').value.trim();if(!text)return toast('先输入一条记忆');cc.vectorMemories=cc.vectorMemories||[];const item={id:uid(),text,embedding:null,createdAt:Date.now()};cc.vectorMemories.push(item);save();rChatMemory();if(S.cfg.key&&S.cfg.embeddingModel){try{item.embedding=await embedText(text);save();toast('已添加并生成向量')}catch(e){toast('记忆已保存，但向量生成失败：请检查 Embedding 模型/API')}}else toast('记忆已保存；配置 API 后可生成向量')};
+  $('#cs-vector-add').onclick=async()=>{const text=$('#cs-vector-new').value.trim();if(!text)return toast('先输入一条记忆');cc.vectorMemories=cc.vectorMemories||[];const item={id:uid(),text,embedding:null,createdAt:Date.now()};cc.vectorMemories.push(item);save();rChatMemory();if(S.cfg.key&&S.cfg.embeddingModel){try{item.embedding=await embedText(text);save();toast('已添加并生成向量')}catch(e){toast('记忆已保存，但向量生成失败：请检查 向量模型/API')}}else toast('记忆已保存；配置 API 后可生成向量')};
   $$('#cbody [data-vmem-del]').forEach(b=>b.onclick=()=>{cc.vectorMemories=(cc.vectorMemories||[]).filter(m=>m.id!==b.dataset.vmemDel);save();rChatMemory()});
   $$('#cbody [data-memory-save]').forEach(b=>b.onclick=()=>{const m=(cc.memoryEntries||[]).find(x=>x.id===b.dataset.memorySave);if(!m)return;m.text=$(`[data-memory-text="${CSS.escape(m.id)}"]`).value.trim();save();toast('记忆条目已保存');rChatMemory();{const d=$(`[data-memory-entry=\"${CSS.escape(m.id)}\"]`);if(d){d.open=true;d.scrollIntoView({block:'nearest'});$$('#cbody .mm-ta').forEach(t=>{if(t.offsetParent!==null){t.style.height='auto';t.style.height=Math.min(t.scrollHeight,280)+'px'}})}}});
   $$('#cbody [data-memory-delete]').forEach(b=>b.onclick=()=>{if(!confirm('确定删除这条记忆吗？'))return;cc.memoryEntries=(cc.memoryEntries||[]).filter(m=>m.id!==b.dataset.memoryDelete);save();rChatMemory()});
   {const cb=$('#cs-compress');if(cb)cb.onclick=async()=>{if(window.__cmpBusy)return toast('正在压缩，请稍等');if(!confirm('把较早的 '+oldCnt+' 张纸条合并成一份“早期记忆”？原纸条会被替换，建议先备份。'))return;window.__cmpBusy=1;cb.disabled=true;cb.textContent='压缩中…';try{const n=await compressOldNotes(cur);toast('已合并 '+n+' 张旧纸条');rChatMemory()}catch(e){toast('压缩失败：'+e.message);if(cb.isConnected){cb.disabled=false;cb.textContent='压缩 '+oldCnt+' 张旧纸条'}}finally{window.__cmpBusy=0}}}
   $$('#cbody [data-vec-act]').forEach(b=>b.onclick=async()=>{
     if(window.__vecBusy)return toast('正在处理，请稍等');const rebuild=b.dataset.vecAct==='rebuild',list=cc.vectorMemories||[];
-    if(rebuild){if(!list.length)return;if(!confirm('清掉全部已有向量并重新生成？更换 Embedding 模型后需要这样做。'))return;list.forEach(m=>{m.embedding=null})}
+    if(rebuild){if(!list.length)return;if(!confirm('清掉全部已有向量并重新生成？更换 向量模型后需要这样做。'))return;list.forEach(m=>{m.embedding=null})}
     const todo=list.filter(m=>!Array.isArray(m.embedding));if(!todo.length)return toast('没有需要补全的向量');
     window.__vecBusy=1;$$('#cbody [data-vec-act]').forEach(x=>x.disabled=true);let ok=0,bad=0;
     try{for(const m of todo){try{m.embedding=await embedText(m.text);ok++}catch(e){bad++;if(bad===1)toast('向量生成失败：'+e.message)}const lab=$('#cs-vec-prog');if(lab)lab.textContent=(ok+bad)+' / '+todo.length}}
@@ -6703,7 +6886,7 @@ function rCset(){
   </div>
   <div class="is-h">心声样式</div>
   <div class="is-g"><div class="is-c"><span class="is-i" style="background:#5856d6">${rpSvg('mm')}</span><span class="is-t"><b>当前心声</b></span><select id="cs-vc" class="is-sel"><option value="">默认（iPod）</option>${vcPresets().map(x=>`<option value="${esc(x.id)}"${cc.vcPreset===x.id?' selected':''}>${esc(x.name)}</option>`).join('')}</select></div></div>
-  <div class="is-f">点角色头像看到的心声样式，只对这个聊天生效。预设在 设置 → Inner Voice 里创建和编辑。</div>
+  <div class="is-f">点角色头像看到的心声样式，只对这个聊天生效。预设在 设置 → 心声预设 里创建和编辑。</div>
   <div class="is-h">聊天头像</div>
   <div class="is-g"><div class="is-c is-tap" id="cs-av-char"><div class="av">${av(chatAvU(p,false))}</div><span class="is-t"><b>角色头像</b><small>仅此聊天，不影响联系人页</small></span></div><div class="is-c is-tap" id="cs-av-me"><div class="av">${av(chatAvU(S.me,true))}</div><span class="is-t"><b>我的头像</b><small>从相册或头像库选择</small></span></div></div>
   <div class="is-h">聊天记录</div>
@@ -6848,7 +7031,7 @@ function deskClockApply(){let st=document.getElementById('desk-clk-clr');const d
  st.textContent=(t?'#v-home .clock b{color:'+t+'!important}':'')+(e?'#v-home .clock span{color:'+e+'!important}':'')}
 try{deskClockApply()}catch(_){}
 /* ===== 原生组件毛玻璃 ===== */
-function glassList(){return[['tw','推文卡','#tw'],['memo','天气 / 图片卡','#memo-image-card'],['rc2','Messages','.rc2'],['rs','Recent Searches','#recent-search-widget'],['qw','语录卡','#desktop-quote-widget'],['p3m','音乐卡（三屏）','#p3-calendar'],['p3c','iMessage（三屏）','#page3-chat'],['p4m','音乐卡（四屏）','#p4-music']]}
+function glassList(){return[['tw','推文卡','#tw'],['memo','天气 / 图片卡','#memo-image-card'],['rc2','最近消息','.rc2'],['rs','最近搜索','#recent-search-widget'],['qw','语录卡','#desktop-quote-widget'],['p3m','音乐卡（三屏）','#p3-calendar'],['p3c','iMessage（三屏）','#page3-chat'],['p4m','音乐卡（四屏）','#p4-music']]}
 function deskGlassApply(){let st=document.getElementById('desk-glass-css');const g=(S.desktop&&S.desktop.glass)||{},on=g.on||{},ks=glassList().filter(k=>on[k[0]]);
  if(!ks.length){if(st)st.remove();return}
  if(!st){st=document.createElement('style');st.id='desk-glass-css';document.head.appendChild(st)}
@@ -7231,7 +7414,7 @@ function rSettings(){
   const saveMemorySettings=()=>{const picked=document.querySelector('input[name="memory-mode"]:checked');S.cfg.memoryMode=picked?picked.value:'traditional';S.cfg.embeddingBase=$('#c-embedding-base').value.trim().replace(/\/+$/,'');S.cfg.embeddingKey=$('#c-embedding-key').value.trim();S.cfg.embeddingModel=$('#c-embedding-model').value.trim()||'text-embedding-3-small';S.cfg.memoryTopK=Math.max(1,Math.min(12,Math.round(Number($('#c-memory-topk').value))||12));{const t=parseFloat($('#c-memory-minscore').value);S.cfg.memoryMinScore=isFinite(t)?Math.min(.95,Math.max(.05,Math.round(t*100)/100)):0.4}save();$('#ios-memory-mode').textContent=S.cfg.memoryMode==='vector'?'向量记忆':'传统记忆';toast('记忆设置已保存')};
   $('#save-memory-settings').onclick=saveMemorySettings;
   $('#use-main-embedding-api').onclick=()=>{$('#c-embedding-base').value='';$('#c-embedding-key').value='';toast('已改为沿用「模型与 API」设置；记得保存记忆设置')};
-  $('#pull-embedding-models').onclick=async()=>{const btn=$('#pull-embedding-models'),out=$('#embedding-models-result'),base=($('#c-embedding-base').value.trim()||$('#c-base').value.trim()).replace(/\/+$/,''),key=$('#c-embedding-key').value.trim()||$('#c-key').value.trim();if(!base)return toast('请先填写 Embedding 接口地址或主 API 地址');if(!key)return toast('请先填写 Embedding API Key 或主 API Key');btn.disabled=true;btn.textContent='拉取中…';out.textContent='正在获取模型列表…';try{const res=await fetch(base+'/models',{headers:{Authorization:'Bearer '+key}});if(!res.ok)throw new Error('HTTP '+res.status+'：'+(await res.text()).slice(0,160));const json=await res.json(),models=Array.isArray(json.data)?json.data.map(x=>x.id).filter(Boolean):Array.isArray(json.models)?json.models.map(x=>typeof x==='string'?x:x.id).filter(Boolean):[];if(!models.length)throw new Error('接口没有返回可识别的模型列表');models.sort((a,b)=>a.localeCompare(b));const sel=$('#c-embedding-model-select');sel.innerHTML='<option value="">请选择模型（共 '+models.length+' 个）</option>'+models.map(id=>'<option value="'+esc(id)+'">'+esc(id)+'</option>').join('');sel.onchange=()=>{if(sel.value){$('#c-embedding-model').value=sel.value;out.textContent='已选择模型：'+sel.value+'。请保存记忆设置。'}};const current=$('#c-embedding-model').value;if(models.includes(current))sel.value=current;out.textContent='已获取 '+models.length+' 个模型，请点选。注意：模型列表不保证每个模型都支持 Embedding。'}catch(e){out.textContent='拉取失败：'+e.message+'。请检查 /models、Key 和浏览器 CORS。'}finally{btn.disabled=false;btn.textContent='拉取模型列表'}};
+  $('#pull-embedding-models').onclick=async()=>{const btn=$('#pull-embedding-models'),out=$('#embedding-models-result'),base=($('#c-embedding-base').value.trim()||$('#c-base').value.trim()).replace(/\/+$/,''),key=$('#c-embedding-key').value.trim()||$('#c-key').value.trim();if(!base)return toast('请先填写 向量接口地址或主 API 地址');if(!key)return toast('请先填写 向量 API 密钥 或主 API Key');btn.disabled=true;btn.textContent='拉取中…';out.textContent='正在获取模型列表…';try{const res=await fetch(base+'/models',{headers:{Authorization:'Bearer '+key}});if(!res.ok)throw new Error('HTTP '+res.status+'：'+(await res.text()).slice(0,160));const json=await res.json(),models=Array.isArray(json.data)?json.data.map(x=>x.id).filter(Boolean):Array.isArray(json.models)?json.models.map(x=>typeof x==='string'?x:x.id).filter(Boolean):[];if(!models.length)throw new Error('接口没有返回可识别的模型列表');models.sort((a,b)=>a.localeCompare(b));const sel=$('#c-embedding-model-select');sel.innerHTML='<option value="">请选择模型（共 '+models.length+' 个）</option>'+models.map(id=>'<option value="'+esc(id)+'">'+esc(id)+'</option>').join('');sel.onchange=()=>{if(sel.value){$('#c-embedding-model').value=sel.value;out.textContent='已选择模型：'+sel.value+'。请保存记忆设置。'}};const current=$('#c-embedding-model').value;if(models.includes(current))sel.value=current;out.textContent='已获取 '+models.length+' 个模型，请点选。注意：模型列表不保证每个模型都支持 Embedding。'}catch(e){out.textContent='拉取失败：'+e.message+'。请检查 /models、Key 和浏览器 CORS。'}finally{btn.disabled=false;btn.textContent='拉取模型列表'}};
 $('#save-imageapi').onclick=()=>{S.cfg.imageProvider=ip.value;Object.entries(fields).forEach(([id,[key,def]])=>{const el=$('#'+id);if(el){let v=el.value;if(el.type==='number'&&v!=='')v=Number(v);S.cfg[key]=v===''?def:v}});S.cfg.naiSm=$('#c-nai-sm').checked;S.cfg.naiSmDyn=$('#c-nai-sm-dyn').checked;S.cfg.imageEnabled=$('#c-image-enabled').checked;save();toast('生图设置已保存')};
   {const tb=$('#test-imageapi'),out=$('#test-imageapi-out');if(tb)tb.onclick=async()=>{
    const cfg={...S.cfg,imageProvider:ip.value};Object.entries(fields).forEach(([id,[key,def]])=>{const el=$('#'+id);if(el){let v=el.value;if(el.type==='number'&&v!=='')v=Number(v);cfg[key]=v===''?def:v}});cfg.naiSm=$('#c-nai-sm').checked;cfg.naiSmDyn=$('#c-nai-sm-dyn').checked;
@@ -7762,7 +7945,7 @@ build=function(p,h){
 function modelPicker(o){
  const inp=Q('#'+o.input);if(!inp||inp.dataset.mp)return;inp.dataset.mp=1;
  const box=document.createElement('div');
- box.innerHTML='<button class="btn" type="button" style="white-space:nowrap;margin-top:8px">Fetch Models</button><label style="margin-top:10px">Available Models (tap to select)</label><select><option value="">'+(o.fallback?'常用模型（点「Fetch Models」可拉取最新）':'先点上面的 Fetch Models')+'</option></select><p class="note" style="margin-top:8px"></p>';
+ box.innerHTML='<button class="btn" type="button" style="white-space:nowrap;margin-top:8px">拉取模型</button><label style="margin-top:10px">可选模型（点选）</label><select><option value="">'+(o.fallback?'常用模型（点「Fetch Models」可拉取最新）':'先点上面的 Fetch Models')+'</option></select><p class="note" style="margin-top:8px"></p>';
  inp.insertAdjacentElement('afterend',box);
  const btn=box.querySelector('button'),sel=box.querySelector('select'),out=box.querySelector('.note');
  const fill=(ids,note)=>{
@@ -10000,7 +10183,7 @@ setInterval(dyTick,30000);document.addEventListener('visibilitychange',()=>{if(!
  function rcRender(){
   const box=$('#rc');if(!box||!box.closest('.rc2'))return;
   const L=(S.personas||[]).filter(p=>!p.blocked&&(S.chats[p.id]||[]).length).sort((a,b)=>((S.chats[b.id].slice(-1)[0].t)||0)-((S.chats[a.id].slice(-1)[0].t)||0)).slice(0,3);
-  const html=L.length?L.map(p=>{const m=S.chats[p.id].slice(-1)[0];return`<div class="rc2-row" data-chat="${p.id}"><div class="rc2-av">${av(p)}</div><div class="rc2-mid"><div class="rc2-top"><b>${esc(p.name)}</b><span class="rc2-t">${rcAgo(m.t)}</span></div><small>${esc(String(m.content==null?'':m.content).replace(/\s+/g,' '))}</small></div></div>`}).join(''):'<small class="rc2-empty">No messages yet</small>';
+  const html=L.length?L.map(p=>{const m=S.chats[p.id].slice(-1)[0];return`<div class="rc2-row" data-chat="${p.id}"><div class="rc2-av">${av(p)}</div><div class="rc2-mid"><div class="rc2-top"><b>${esc(p.name)}</b><span class="rc2-t">${rcAgo(m.t)}</span></div><small>${esc(String(m.content==null?'':m.content).replace(/\s+/g,' '))}</small></div></div>`}).join(''):'<small class="rc2-empty">暂无消息</small>';
   box.removeAttribute('data-chat');
   if(box.dataset.sig!==html||!box.querySelector('.rc2-row,.rc2-empty')){box.dataset.sig=html;box.innerHTML=html}
  }
@@ -10045,8 +10228,8 @@ setInterval(dyTick,30000);document.addEventListener('visibilitychange',()=>{if(!
  function render(){
   if(!$('#wxw'))return;
   const d=S.desktop||{},w=d.wxData,has=d.wxLat!=null&&d.wxLon!=null;
-  const city=has?(d.wxCity||'My city'):'Set city';
-  const i=!has?['Tap to set city','cl']:w?info(w.code):['Loading…','cl'];
+  const city=has?(d.wxCity||'我的城市'):'设置城市';
+  const i=!has?['轻点设置城市','cl']:w?info(w.code):['加载中…','cl'];
   const temp=w?Math.round(w.temp)+'°':'--°',hl=w?'H:'+Math.round(w.hi)+'°  L:'+Math.round(w.lo)+'°':'';
   const k=[city,temp,i[0],i[1],hl].join('|');if(k===sig)return;sig=k;
   $('#wxw-city').textContent=city;$('#wxw-temp').textContent=temp;$('#wxw-desc').textContent=i[0];$('#wxw-ic').innerHTML=svg(i[1]);$('#wxw-hl').textContent=hl;
@@ -10064,14 +10247,14 @@ setInterval(dyTick,30000);document.addEventListener('visibilitychange',()=>{if(!
  function dlg(){
   const old=document.getElementById('wxw-dlg');if(old)old.remove();
   const ov=document.createElement('div');ov.id='wxw-dlg';
-  ov.innerHTML='<div class="bx" role="dialog" aria-modal="true"><h4>Set city</h4><div class="row2"><input id="wxw-in" type="text" placeholder="e.g. Ningbo" autocomplete="off"><button id="wxw-go">Search</button></div><div class="res" id="wxw-res"></div><div class="msg" id="wxw-msg">Chinese or English city names both work.</div><div class="row2" style="margin-top:12px;justify-content:flex-end"><button class="g" id="wxw-x">Cancel</button></div></div>';
+  ov.innerHTML='<div class="bx" role="dialog" aria-modal="true"><h4>设置城市</h4><div class="row2"><input id="wxw-in" type="text" placeholder="例如：宁波" autocomplete="off"><button id="wxw-go">搜索</button></div><div class="res" id="wxw-res"></div><div class="msg" id="wxw-msg">支持输入中文或英文城市名称。</div><div class="row2" style="margin-top:12px;justify-content:flex-end"><button class="g" id="wxw-x">取消</button></div></div>';
   document.body.appendChild(ov);
   const inp=ov.querySelector('#wxw-in'),res=ov.querySelector('#wxw-res'),msg=ov.querySelector('#wxw-msg');
   const cur=(S.desktop&&S.desktop.wxCity)||'';inp.value=cur;setTimeout(()=>inp.focus(),50);
   ov.addEventListener('click',e=>{if(e.target===ov)ov.remove()});
   ov.querySelector('#wxw-x').onclick=()=>ov.remove();
   async function go(){
-   const q=inp.value.trim();if(!q)return;msg.textContent='Searching…';res.innerHTML='';
+   const q=inp.value.trim();if(!q)return;msg.textContent='搜索中…';res.innerHTML='';
    try{
     const r=await fetch('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(q)+'&count=6&language=en&format=json');
     const j=await r.json(),L=j.results||[];
@@ -10146,7 +10329,7 @@ const DCW_BUILT=[
  {k:'tweet',n:'推文卡片',p:1,s:'#v-home .wrap > #tw'},
  {k:'weather',n:'天气',p:1,s:'#v-home .wrap > #memo-image-card'},
  {k:'messages',n:'Messages 最近对话',p:1,s:'#v-home .wrap > .recent-glass'},
- {k:'search',n:'Recent Searches',p:2,s:'#recent-search-widget'},
+ {k:'search',n:'最近搜索',p:2,s:'#recent-search-widget'},
  {k:'quote',n:'引言与图片',p:2,s:'#desktop-quote-widget'},
  {k:'p3music',n:'音乐播放卡',p:3,s:'#p3-calendar'},
  {k:'p4music',n:'装饰播放卡',p:4,s:'#p4-music'}];

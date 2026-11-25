@@ -23,3 +23,6 @@ self.addEventListener('push', e => {
     body: d.body || '', tag: d.tag || 'push', data: d.data || {}, icon: d.icon, renotify: true
   }));
 });
+
+// 满足部分浏览器 PWA 安装校验（不拦截、不缓存）
+self.addEventListener('fetch', () => {});
