@@ -2466,35 +2466,36 @@ button.feed-follow-plus{padding:0;cursor:pointer}
 
 <style id="mio-jelly-polish">
 :root{
-  --jelly-ease:cubic-bezier(.34,1.56,.64,1);
-  --jelly-soft:cubic-bezier(.22,1.28,.36,1);
+  --jelly-ease:cubic-bezier(.22,1.38,.36,1);
+  --jelly-soft:cubic-bezier(.25,1.26,.38,1);
+  --jelly-stretch:cubic-bezier(.28,.08,.24,1);
 }
 @keyframes mioJellyPop{
   0%{transform:scale(.9)}
-  48%{transform:scale(1.06,.96)}
-  76%{transform:scale(.98,1.02)}
+  45%{transform:scale(1.07,.95)}
+  75%{transform:scale(.97,1.03)}
   100%{transform:scale(1)}
 }
 
-/* 1. 通用果冻按钮与交互弹效 */
+/* 1. 通用果冻按钮与慢回弹交互 */
 button,.btn,.pill,.ios-row,.ios-account,.seg button,.app,.home-app,.w,.rc2-row,.ms-card,.ms-tile,.ms-r,.ms-nr,.ms-lr{
-  transition:transform .42s var(--jelly-ease),background-color .22s ease,opacity .2s ease,box-shadow .28s ease;
+  transition:transform .58s var(--jelly-ease),background-color .26s ease,opacity .22s ease,box-shadow .32s ease;
   will-change:transform;
 }
 button:active,.btn:active,.pill:active,.ios-row:active,.ios-account:active,.seg button:active,.w:active,.rc2-row:active,.ms-card:active,.ms-tile:active,.ms-r:active,.ms-nr:active{
-  transform:scale(.93,.96)!important;
-  transition-duration:.12s!important;
+  transform:scale(.91,.95)!important;
+  transition-duration:.14s!important;
 }
 .app:active,.home-app:active,.ms-ctl button:active,.ms-pill button:active,.ctc-plus:active,.ms-se:active{
-  transform:scale(.85,.9)!important;
-  transition-duration:.1s!important;
+  transform:scale(.84,.9)!important;
+  transition-duration:.12s!important;
 }
 .app i,.home-app i{
-  transition:transform .44s var(--jelly-ease),box-shadow .28s ease;
+  transition:transform .6s var(--jelly-ease),box-shadow .32s ease;
 }
 .app:active i,.home-app:active i{
-  transform:scale(.86,.92);
-  transition-duration:.1s;
+  transform:scale(.84,.91);
+  transition-duration:.12s;
 }
 
 /* 2. 果冻滑杆 (input[type="range"]) */
@@ -2516,7 +2517,7 @@ input[type="range"]::-webkit-slider-runnable-track{
   border-radius:999px;
   background:linear-gradient(90deg,var(--range-fill,#0a84ff) 0%,var(--range-fill,#0a84ff) var(--range-pct,50%),rgba(120,120,128,.22) var(--range-pct,50%),rgba(120,120,128,.22) 100%);
   box-shadow:inset 0 1px 2px rgba(0,0,0,.12);
-  transition:height .25s var(--jelly-ease);
+  transition:height .32s var(--jelly-ease);
 }
 input[type="range"]:active::-webkit-slider-runnable-track{
   height:11px;
@@ -2531,11 +2532,11 @@ input[type="range"]::-webkit-slider-thumb{
   background:rgba(255,255,255,.96);
   border:1px solid rgba(0,0,0,.06);
   box-shadow:0 3px 10px rgba(0,0,0,.22),inset 0 1px 1px #fff;
-  transition:transform .38s var(--jelly-ease),box-shadow .24s ease;
+  transition:transform .52s var(--jelly-ease),box-shadow .28s ease;
 }
 input[type="range"]:active::-webkit-slider-thumb{
   margin-top:-5.5px;
-  transform:scale(1.26,.88);
+  transform:scale(1.28,.86);
   box-shadow:0 5px 16px rgba(10,132,255,.32),inset 0 1px 1px #fff;
 }
 input[type="range"]::-moz-range-track{
@@ -2555,10 +2556,10 @@ input[type="range"]::-moz-range-thumb{
   background:#fff;
   border:1px solid rgba(0,0,0,.06);
   box-shadow:0 3px 10px rgba(0,0,0,.22);
-  transition:transform .38s var(--jelly-ease);
+  transition:transform .52s var(--jelly-ease);
 }
 input[type="range"]:active::-moz-range-thumb{
-  transform:scale(1.26,.88);
+  transform:scale(1.28,.86);
 }
 .ms .ms-np .ms-seek input[type="range"]{
   --range-fill:#fff;
@@ -2577,7 +2578,7 @@ input[type="range"]:active::-moz-range-thumb{
   border:1px solid rgba(255,255,255,.68)!important;
   box-shadow:0 10px 28px rgba(0,0,0,.10),inset 0 1px 0 rgba(255,255,255,.72)!important;
   gap:6px!important;
-  transition:transform .42s var(--jelly-ease)!important;
+  transition:transform .56s var(--jelly-ease)!important;
 }
 [data-theme="dark"] #v-home .dock{
   background:rgba(36,36,40,.58)!important;
@@ -2593,35 +2594,81 @@ input[type="range"]:active::-moz-range-thumb{
   border-radius:16px;
 }
 
-/* 4. 聊天 / 联系人 / 朋友圈 / 我的 & 音乐 Dock 栏果冻弹效 (图五) */
+/* 4. 滑动果冻胶囊 Dock 栏（慢拉伸 + 慢回弹） */
 #v-app .tabs,
 .ms-nav,
-.ms-se,
-.ms-mini,
-.ctc-search,
-.ctc-plus,
 .cr-cap,
-.cr-sbar{
-  transition:transform .45s var(--jelly-ease),box-shadow .3s ease,background-color .25s ease!important;
+.seg{
+  position:relative;
+  isolation:isolate;
 }
-#v-app .tabs button,
-.ms-nav button,
-.cr-cap button{
-  transition:transform .42s var(--jelly-ease),background-color .28s var(--jelly-soft),color .2s ease!important;
-}
-#v-app .tabs button.on,
-.ms-nav button.on,
-.cr-cap button.on{
-  animation:mioJellyPop .46s var(--jelly-ease);
+#v-app .tabs.has-jelly-pill button,
+#v-app .tabs.has-jelly-pill button.on,
+.ms-nav.has-jelly-pill button,
+.ms-nav.has-jelly-pill button.on,
+.cr-cap.has-jelly-pill button,
+.cr-cap.has-jelly-pill button.on,
+.seg.has-jelly-pill button,
+.seg.has-jelly-pill button.on{
+  position:relative;
+  z-index:1;
+  background:transparent!important;
+  box-shadow:none!important;
+  transition:transform .54s var(--jelly-ease),color .28s ease!important;
 }
 #v-app .tabs button:active,
 .ms-nav button:active,
-.cr-cap button:active{
+.cr-cap button:active,
+.seg button:active{
   transform:scale(.88,.92)!important;
+  transition-duration:.12s!important;
+}
+.mio-jelly-pill{
+  position:absolute;
+  top:0;
+  left:0;
+  width:0;
+  height:0;
+  z-index:0;
+  pointer-events:none;
+  border-radius:28px;
+  background:rgba(120,120,128,.18);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 4px 14px rgba(0,0,0,.07);
+  transform-origin:center center;
+  will-change:left,top,width,height,transform,opacity;
+  opacity:0;
+}
+[data-theme="dark"] .mio-jelly-pill{
+  background:rgba(255,255,255,.15);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 4px 14px rgba(0,0,0,.28);
+}
+.seg .mio-jelly-pill{
+  border-radius:10px;
+  background:var(--bg);
+  box-shadow:0 2px 8px rgba(0,0,0,.12);
+}
+.mio-jelly-pill.phase-stretch{
+  transition:
+    left .21s var(--jelly-stretch),
+    width .21s var(--jelly-stretch),
+    top .21s var(--jelly-stretch),
+    height .21s var(--jelly-stretch),
+    transform .21s var(--jelly-stretch),
+    opacity .18s ease;
+}
+.mio-jelly-pill.phase-settle{
+  transition:
+    left .58s var(--jelly-ease),
+    width .58s var(--jelly-ease),
+    top .58s var(--jelly-ease),
+    height .58s var(--jelly-ease),
+    transform .64s var(--jelly-ease),
+    opacity .2s ease;
 }
 </style>
 <script id="mio-jelly-range-sync">
 (function(){
+  /* 1. 滑杆进度填充同步 */
   function syncRange(el){
     if(!el||el.type!=='range')return;
     var min=el.min===''?0:parseFloat(el.min);
@@ -2633,16 +2680,147 @@ input[type="range"]:active::-moz-range-thumb{
     var pct=Math.max(0,Math.min(100,((val-min)/(max-min))*100));
     el.style.setProperty('--range-pct',pct.toFixed(2)+'%');
   }
-  function scan(){document.querySelectorAll('input[type="range"]').forEach(syncRange);}
+
+  /* 2. Dock / 分段栏 滑动果冻胶囊（慢拉伸 + 慢回弹） */
+  var DOCK_KEYS=[
+    ['#v-app .tabs','app-tabs'],
+    ['.ms-nav','ms-nav'],
+    ['.cr-cap','cr-cap'],
+    ['.seg','seg']
+  ];
+  var prevState={};
+  var pillTimers=new WeakMap();
+
+  function getBoxKey(box,idx){
+    if(box.id)return 'id:'+box.id;
+    for(var i=0;i<DOCK_KEYS.length;i++){
+      if(box.matches(DOCK_KEYS[i][0]))return DOCK_KEYS[i][1]+':'+idx;
+    }
+    return 'dock:'+idx;
+  }
+
+  function measureBtn(box,btn){
+    return {
+      left:btn.offsetLeft,
+      top:btn.offsetTop,
+      width:btn.offsetWidth,
+      height:btn.offsetHeight
+    };
+  }
+
+  function syncDockPill(box,key){
+    var active=box.querySelector('button.on');
+    if(!active)return;
+    box.classList.add('has-jelly-pill');
+    var pill=box.querySelector(':scope > .mio-jelly-pill');
+    if(!pill){
+      pill=document.createElement('span');
+      pill.className='mio-jelly-pill';
+      pill.setAttribute('aria-hidden','true');
+      box.insertBefore(pill,box.firstChild);
+    }
+    var target=measureBtn(box,active);
+    if(!target.width||!target.height)return;
+
+    var last=prevState[key];
+    var sameRect=last&&Math.abs(last.left-target.left)<1&&Math.abs(last.width-target.width)<1&&Math.abs(last.top-target.top)<1;
+
+    var oldT=pillTimers.get(pill);
+    if(oldT){clearTimeout(oldT);pillTimers.delete(pill);}
+
+    if(!last||sameRect){
+      pill.classList.remove('phase-stretch','phase-settle');
+      pill.style.left=target.left+'px';
+      pill.style.top=target.top+'px';
+      pill.style.width=target.width+'px';
+      pill.style.height=target.height+'px';
+      pill.style.transform='scale(1,1)';
+      pill.style.opacity='1';
+      prevState[key]=target;
+      return;
+    }
+
+    /* 从上一颗按钮位置起跳：先横向拉伸跨过两颗按钮，再慢回弹收拢到新按钮 */
+    pill.classList.remove('phase-stretch','phase-settle');
+    pill.style.left=last.left+'px';
+    pill.style.top=last.top+'px';
+    pill.style.width=last.width+'px';
+    pill.style.height=last.height+'px';
+    pill.style.transform='scale(1,1)';
+    pill.style.opacity='1';
+    void pill.offsetWidth;
+
+    var movingRight=target.left>=last.left;
+    var spanLeft=Math.min(last.left,target.left);
+    var spanRight=Math.max(last.left+last.width,target.left+target.width);
+    var spanWidth=Math.max(target.width,spanRight-spanLeft);
+    var stretchLeft=movingRight
+      ? (last.left+(target.left-last.left)*0.14)
+      : (target.left);
+    var stretchWidth=Math.max(target.width,spanWidth*0.86);
+
+    pill.classList.add('phase-stretch');
+    pill.style.left=stretchLeft.toFixed(1)+'px';
+    pill.style.top=((last.top+target.top)/2).toFixed(1)+'px';
+    pill.style.width=stretchWidth.toFixed(1)+'px';
+    pill.style.height=target.height+'px';
+    pill.style.transform='scaleY(0.84)';
+
+    var tid=setTimeout(function(){
+      pill.classList.remove('phase-stretch');
+      pill.classList.add('phase-settle');
+      pill.style.left=target.left+'px';
+      pill.style.top=target.top+'px';
+      pill.style.width=target.width+'px';
+      pill.style.height=target.height+'px';
+      pill.style.transform='scaleY(1)';
+    },185);
+    pillTimers.set(pill,tid);
+    prevState[key]=target;
+  }
+
+  function scanAll(){
+    document.querySelectorAll('input[type="range"]').forEach(syncRange);
+    var idx=0;
+    DOCK_KEYS.forEach(function(pair){
+      document.querySelectorAll(pair[0]).forEach(function(box){
+        syncDockPill(box,getBoxKey(box,idx++));
+      });
+    });
+  }
+
+  var scheduled=false;
+  function scheduleScan(){
+    if(scheduled)return;
+    scheduled=true;
+    requestAnimationFrame(function(){
+      scheduled=false;
+      scanAll();
+    });
+  }
+
   document.addEventListener('input',function(e){if(e.target&&e.target.type==='range')syncRange(e.target);},true);
   document.addEventListener('change',function(e){if(e.target&&e.target.type==='range')syncRange(e.target);},true);
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',scan);else scan();
+  document.addEventListener('click',function(e){
+    if(e.target&&e.target.closest&&e.target.closest('#v-app .tabs, .ms-nav, .cr-cap, .seg')){
+      scheduleScan();
+      setTimeout(scheduleScan,40);
+    }
+  },true);
+  window.addEventListener('resize',scheduleScan);
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',scanAll);else scanAll();
   if(window.MutationObserver){
     new MutationObserver(function(muts){
       for(var i=0;i<muts.length;i++){
-        if(muts[i].addedNodes&&muts[i].addedNodes.length){scan();break;}
+        var m=muts[i];
+        if(m.target&&m.target.classList&&m.target.classList.contains('mio-jelly-pill'))continue;
+        if(m.type==='attributes'&&m.attributeName==='class'&&m.target.tagName==='BUTTON'){scheduleScan();break;}
+        if(m.addedNodes&&m.addedNodes.length){
+          var onlyPill=m.addedNodes.length===1&&m.addedNodes[0].classList&&m.addedNodes[0].classList.contains('mio-jelly-pill');
+          if(!onlyPill){scheduleScan();break;}
+        }
       }
-    }).observe(document.documentElement,{childList:true,subtree:true});
+    }).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
   }
 })();
 </script>
@@ -3396,7 +3574,7 @@ setTimeout(function(){finish(false)},7600);
   </div>
   <div class="body settings-sub" id="settings-voice" style="display:none">
     <div class="cap">语音模式</div><div class="card"><label class="chk" style="margin-top:0"><input id="c-voice-enabled" type="checkbox">开启真实语音（MiniMax）</label><p class="note" style="margin-top:8px">关闭时，语音消息仅显示可展开文字的波形条，不合成真实音频；开启并保存后，将通过 MiniMax 合成真实语音（需填写 API Key）。</p></div><div class="cap">Hearing Model（听音频）</div><div class="card"><p class="note" style="margin-top:0">从聊天「＋」菜单发送音频或视频时，由这个模型听声音，把说了什么、声线、情绪和背景声写成听感记录交给角色。需要支持音频输入的模型（如 Gemini）。地址和 Key 留空则沿用主 API。</p><label>接口地址（API URL）</label><input id="c-ear-base" placeholder="留空 = 沿用主 API 地址"><label>API 密钥（Key）</label><input id="c-ear-key" type="password" placeholder="留空 = 沿用主 API Key"><label>模型</label><input id="c-ear-model" placeholder="gemini-2.5-flash"><label>听音提示词（可留空用默认）</label><textarea id="c-ear-prompt" rows="6" placeholder="默认：记录人声原文、声线、情绪与强度、背景声、整体氛围"></textarea><button class="btn fill" id="save-ear-settings" type="button">保存听音设置</button></div><div class="cap">MiniMax 语音合成</div><p class="note">从聊天左侧「＋」菜单发送我方语音；对方的文字回复也可以点「转语音」。</p>
-    <div class="card"><label style="margin-top:0">API URL</label><input id="c-voice-base" placeholder="https://api.minimax.io/v1">
+    <div class="card"><label style="margin-top:0">接口地址（API URL）</label><input id="c-voice-base" placeholder="https://api.minimax.io/v1">
     <label>API 密钥（Key）</label><input id="c-voice-key" type="password" placeholder="MiniMax API Key">
     <label>Group ID（如需）</label><input id="c-voice-group" placeholder="可选，按你的 MiniMax 账号要求填写">
     <label>语音模型</label><input id="c-voice-model" placeholder="speech-02-turbo">
