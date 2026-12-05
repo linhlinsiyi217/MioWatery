@@ -2467,38 +2467,15 @@ button.feed-follow-plus{padding:0;cursor:pointer}
 <style id="mio-jelly-polish">
 :root{
   --jelly-ease:cubic-bezier(.22,1.38,.36,1);
-  --jelly-soft:cubic-bezier(.25,1.26,.38,1);
-  --jelly-stretch:cubic-bezier(.28,.08,.24,1);
-}
-@keyframes mioJellyPop{
-  0%{transform:scale(.9)}
-  45%{transform:scale(1.07,.95)}
-  75%{transform:scale(.97,1.03)}
-  100%{transform:scale(1)}
 }
 
-/* 1. 通用果冻按钮与慢回弹交互 */
-button,.btn,.pill,.ios-row,.ios-account,.seg button,.app,.home-app,.w,.rc2-row,.ms-card,.ms-tile,.ms-r,.ms-nr,.ms-lr{
-  transition:transform .58s var(--jelly-ease),background-color .26s ease,opacity .22s ease,box-shadow .32s ease;
+/* 1. 颜色/透明度等非位移属性保持平滑淡入淡出，位移/缩放交由 JS 弹簧引擎驱动 */
+button,.btn,.pill,.ios-row,.ios-account,.seg button,.app,.home-app,.w,.rc2-row,.ms-card,.ms-tile,.ms-r,.ms-nr,.ms-lr,.ctc-plus,.ms-se{
+  transition:background-color .22s ease,opacity .22s ease,color .22s ease,border-color .22s ease,box-shadow .26s ease;
   will-change:transform;
 }
-button:active,.btn:active,.pill:active,.ios-row:active,.ios-account:active,.seg button:active,.w:active,.rc2-row:active,.ms-card:active,.ms-tile:active,.ms-r:active,.ms-nr:active{
-  transform:scale(.91,.95)!important;
-  transition-duration:.14s!important;
-}
-.app:active,.home-app:active,.ms-ctl button:active,.ms-pill button:active,.ctc-plus:active,.ms-se:active{
-  transform:scale(.84,.9)!important;
-  transition-duration:.12s!important;
-}
-.app i,.home-app i{
-  transition:transform .6s var(--jelly-ease),box-shadow .32s ease;
-}
-.app:active i,.home-app:active i{
-  transform:scale(.84,.91);
-  transition-duration:.12s;
-}
 
-/* 2. 果冻滑杆 (input[type="range"]) */
+/* 2. 果冻滑杆 (input[type="range"])：拖动 1:1 跟手，松手回弹 */
 input[type="range"]{
   -webkit-appearance:none!important;
   appearance:none!important;
@@ -2517,7 +2494,7 @@ input[type="range"]::-webkit-slider-runnable-track{
   border-radius:999px;
   background:linear-gradient(90deg,var(--range-fill,#0a84ff) 0%,var(--range-fill,#0a84ff) var(--range-pct,50%),rgba(120,120,128,.22) var(--range-pct,50%),rgba(120,120,128,.22) 100%);
   box-shadow:inset 0 1px 2px rgba(0,0,0,.12);
-  transition:height .32s var(--jelly-ease);
+  transition:height .25s ease,background .15s ease;
 }
 input[type="range"]:active::-webkit-slider-runnable-track{
   height:11px;
@@ -2532,7 +2509,7 @@ input[type="range"]::-webkit-slider-thumb{
   background:rgba(255,255,255,.96);
   border:1px solid rgba(0,0,0,.06);
   box-shadow:0 3px 10px rgba(0,0,0,.22),inset 0 1px 1px #fff;
-  transition:transform .52s var(--jelly-ease),box-shadow .28s ease;
+  transition:transform .48s var(--jelly-ease),box-shadow .24s ease;
 }
 input[type="range"]:active::-webkit-slider-thumb{
   margin-top:-5.5px;
@@ -2556,7 +2533,7 @@ input[type="range"]::-moz-range-thumb{
   background:#fff;
   border:1px solid rgba(0,0,0,.06);
   box-shadow:0 3px 10px rgba(0,0,0,.22);
-  transition:transform .52s var(--jelly-ease);
+  transition:transform .48s var(--jelly-ease);
 }
 input[type="range"]:active::-moz-range-thumb{
   transform:scale(1.28,.86);
@@ -2565,7 +2542,7 @@ input[type="range"]:active::-moz-range-thumb{
   --range-fill:#fff;
 }
 
-/* 3. 桌面底部浮动毛玻璃 Dock 栏 (图六) */
+/* 3. 桌面底部浮动毛玻璃 Dock 栏 */
 #v-home .dock{
   width:calc(100% - 16px)!important;
   max-width:520px!important;
@@ -2578,7 +2555,8 @@ input[type="range"]:active::-moz-range-thumb{
   border:1px solid rgba(255,255,255,.68)!important;
   box-shadow:0 10px 28px rgba(0,0,0,.10),inset 0 1px 0 rgba(255,255,255,.72)!important;
   gap:6px!important;
-  transition:transform .56s var(--jelly-ease)!important;
+  position:relative;
+  isolation:isolate;
 }
 [data-theme="dark"] #v-home .dock{
   background:rgba(36,36,40,.58)!important;
@@ -2594,13 +2572,14 @@ input[type="range"]:active::-moz-range-thumb{
   border-radius:16px;
 }
 
-/* 4. 滑动果冻胶囊 Dock 栏（慢拉伸 + 慢回弹） */
+/* 4. 滑动果冻胶囊 Dock 栏（1:1 跟手 + 物理弹簧接住速度） */
 #v-app .tabs,
 .ms-nav,
 .cr-cap,
 .seg{
   position:relative;
   isolation:isolate;
+  touch-action:pan-y;
 }
 #v-app .tabs.has-jelly-pill button,
 #v-app .tabs.has-jelly-pill button.on,
@@ -2614,14 +2593,7 @@ input[type="range"]:active::-moz-range-thumb{
   z-index:1;
   background:transparent!important;
   box-shadow:none!important;
-  transition:transform .54s var(--jelly-ease),color .28s ease!important;
-}
-#v-app .tabs button:active,
-.ms-nav button:active,
-.cr-cap button:active,
-.seg button:active{
-  transform:scale(.88,.92)!important;
-  transition-duration:.12s!important;
+  transition:color .22s ease,opacity .22s ease!important;
 }
 .mio-jelly-pill{
   position:absolute;
@@ -2632,195 +2604,385 @@ input[type="range"]:active::-moz-range-thumb{
   z-index:0;
   pointer-events:none;
   border-radius:28px;
-  background:rgba(120,120,128,.18);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 4px 14px rgba(0,0,0,.07);
+  background:rgba(120,120,128,.19);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 4px 14px rgba(0,0,0,.08);
   transform-origin:center center;
-  will-change:left,top,width,height,transform,opacity;
+  will-change:transform,width,height,left,top;
   opacity:0;
+  transition:opacity .2s ease,background-color .22s ease;
 }
 [data-theme="dark"] .mio-jelly-pill{
-  background:rgba(255,255,255,.15);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 4px 14px rgba(0,0,0,.28);
+  background:rgba(255,255,255,.16);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 4px 14px rgba(0,0,0,.3);
 }
 .seg .mio-jelly-pill{
   border-radius:10px;
   background:var(--bg);
   box-shadow:0 2px 8px rgba(0,0,0,.12);
 }
-.mio-jelly-pill.phase-stretch{
-  transition:
-    left .21s var(--jelly-stretch),
-    width .21s var(--jelly-stretch),
-    top .21s var(--jelly-stretch),
-    height .21s var(--jelly-stretch),
-    transform .21s var(--jelly-stretch),
-    opacity .18s ease;
-}
-.mio-jelly-pill.phase-settle{
-  transition:
-    left .58s var(--jelly-ease),
-    width .58s var(--jelly-ease),
-    top .58s var(--jelly-ease),
-    height .58s var(--jelly-ease),
-    transform .64s var(--jelly-ease),
-    opacity .2s ease;
-}
 </style>
 <script id="mio-jelly-range-sync">
 (function(){
-  /* 1. 滑杆进度填充同步 */
+  /* =========================================================
+   * 弹簧动画引擎 (Spring Physics Engine)
+   * - 拖动时 1:1 跟着手指，松手用弹簧接住手指速度
+   * - 颜色、透明度不挪位置，照常淡入淡出
+   * ========================================================= */
+  var nowMs = function(){return (window.performance && performance.now) ? performance.now() : Date.now();};
+
+  function stepSpring(s, dtSec, k, c){
+    // 子步积分保证高刷屏与普通屏手感一致
+    var remain = Math.min(0.032, Math.max(0.001, dtSec));
+    while(remain > 0){
+      var step = Math.min(0.004, remain);
+      var f = -k * (s.x - s.target) - c * s.v;
+      s.v += f * step;
+      s.x += s.v * step;
+      remain -= step;
+    }
+    return Math.abs(s.x - s.target) > 0.08 || Math.abs(s.v) > 0.4;
+  }
+
+  /* 1. 滑杆进度同步 */
   function syncRange(el){
-    if(!el||el.type!=='range')return;
-    var min=el.min===''?0:parseFloat(el.min);
-    var max=el.max===''?100:parseFloat(el.max);
-    var val=parseFloat(el.value);
-    if(!isFinite(min))min=0;
-    if(!isFinite(max)||max<=min)max=min+100;
-    if(!isFinite(val))val=min;
-    var pct=Math.max(0,Math.min(100,((val-min)/(max-min))*100));
-    el.style.setProperty('--range-pct',pct.toFixed(2)+'%');
+    if(!el || el.type !== 'range') return;
+    var min = el.min === '' ? 0 : parseFloat(el.min);
+    var max = el.max === '' ? 100 : parseFloat(el.max);
+    var val = parseFloat(el.value);
+    if(!isFinite(min)) min = 0;
+    if(!isFinite(max) || max <= min) max = min + 100;
+    if(!isFinite(val)) val = min;
+    var pct = Math.max(0, Math.min(100, ((val - min) / (max - min)) * 100));
+    el.style.setProperty('--range-pct', pct.toFixed(2) + '%');
   }
 
-  /* 2. Dock / 分段栏 滑动果冻胶囊（慢拉伸 + 慢回弹） */
-  var DOCK_KEYS=[
-    ['#v-app .tabs','app-tabs'],
-    ['.ms-nav','ms-nav'],
-    ['.cr-cap','cr-cap'],
-    ['.seg','seg']
-  ];
-  var prevState={};
-  var pillTimers=new WeakMap();
+  /* 2. Dock / 分段栏 1:1 跟手滑动 + 速度接管弹簧胶囊 */
+  var DOCK_SEL = '#v-app .tabs, .ms-nav, .cr-cap, .seg';
+  var DOCK_KEYS = [['#v-app .tabs','app-tabs'], ['.ms-nav','ms-nav'], ['.cr-cap','cr-cap'], ['.seg','seg']];
+  var dockStates = {};
 
-  function getBoxKey(box,idx){
-    if(box.id)return 'id:'+box.id;
-    for(var i=0;i<DOCK_KEYS.length;i++){
-      if(box.matches(DOCK_KEYS[i][0]))return DOCK_KEYS[i][1]+':'+idx;
+  function getBoxKey(box, idx){
+    if(box.id) return 'id:' + box.id;
+    for(var i = 0; i < DOCK_KEYS.length; i++){
+      if(box.matches(DOCK_KEYS[i][0])) return DOCK_KEYS[i][1] + ':' + idx;
     }
-    return 'dock:'+idx;
+    return 'dock:' + idx;
   }
 
-  function measureBtn(box,btn){
-    return {
-      left:btn.offsetLeft,
-      top:btn.offsetTop,
-      width:btn.offsetWidth,
-      height:btn.offsetHeight
-    };
-  }
-
-  function syncDockPill(box,key){
-    var active=box.querySelector('button.on');
-    if(!active)return;
+  function ensurePill(box){
     box.classList.add('has-jelly-pill');
-    var pill=box.querySelector(':scope > .mio-jelly-pill');
+    var pill = box.querySelector(':scope > .mio-jelly-pill');
     if(!pill){
-      pill=document.createElement('span');
-      pill.className='mio-jelly-pill';
-      pill.setAttribute('aria-hidden','true');
-      box.insertBefore(pill,box.firstChild);
+      pill = document.createElement('span');
+      pill.className = 'mio-jelly-pill';
+      pill.setAttribute('aria-hidden', 'true');
+      box.insertBefore(pill, box.firstChild);
     }
-    var target=measureBtn(box,active);
-    if(!target.width||!target.height)return;
+    return pill;
+  }
 
-    var last=prevState[key];
-    var sameRect=last&&Math.abs(last.left-target.left)<1&&Math.abs(last.width-target.width)<1&&Math.abs(last.top-target.top)<1;
+  function getOrCreateState(key){
+    if(!dockStates[key]){
+      dockStates[key] = {
+        init: false,
+        dragging: false,
+        raf: 0,
+        lastT: 0,
+        sx: {x:0, v:0, target:0},
+        sy: {x:0, v:0, target:0},
+        sw: {x:0, v:0, target:0},
+        sh: {x:0, v:0, target:0},
+        box: null,
+        pill: null
+      };
+    }
+    return dockStates[key];
+  }
 
-    var oldT=pillTimers.get(pill);
-    if(oldT){clearTimeout(oldT);pillTimers.delete(pill);}
+  function renderPillFrame(st){
+    if(!st.pill) return;
+    // 根据水平速度产生真实果冻形变（速度越快，横向略拉长、纵向略压扁）
+    var vx = st.sx.v;
+    var stretch = Math.min(0.28, Math.abs(vx) / 1900);
+    var scaleX = 1 + stretch;
+    var scaleY = 1 / Math.sqrt(scaleX);
+    st.pill.style.left = st.sx.x.toFixed(2) + 'px';
+    st.pill.style.top = st.sy.x.toFixed(2) + 'px';
+    st.pill.style.width = Math.max(8, st.sw.x).toFixed(2) + 'px';
+    st.pill.style.height = Math.max(8, st.sh.x).toFixed(2) + 'px';
+    st.pill.style.transform = 'scale(' + scaleX.toFixed(4) + ',' + scaleY.toFixed(4) + ')';
+    st.pill.style.opacity = '1';
+  }
 
-    if(!last||sameRect){
-      pill.classList.remove('phase-stretch','phase-settle');
-      pill.style.left=target.left+'px';
-      pill.style.top=target.top+'px';
-      pill.style.width=target.width+'px';
-      pill.style.height=target.height+'px';
-      pill.style.transform='scale(1,1)';
-      pill.style.opacity='1';
-      prevState[key]=target;
+  function startDockSpring(st){
+    if(st.raf) return;
+    st.lastT = nowMs();
+    function tick(t){
+      st.raf = 0;
+      if(st.dragging) return;
+      var dt = (t - st.lastT) / 1000;
+      st.lastT = t;
+      // 柔和的果冻弹簧参数：k=210, c=18（有明显的慢拉伸和温柔回弹）
+      var a = stepSpring(st.sx, dt, 210, 18);
+      var b = stepSpring(st.sy, dt, 220, 20);
+      var c = stepSpring(st.sw, dt, 190, 17);
+      var d = stepSpring(st.sh, dt, 220, 20);
+      renderPillFrame(st);
+      if(a || b || c || d){
+        st.raf = requestAnimationFrame(tick);
+      } else {
+        st.sx.x = st.sx.target; st.sx.v = 0;
+        st.sy.x = st.sy.target; st.sy.v = 0;
+        st.sw.x = st.sw.target; st.sw.v = 0;
+        st.sh.x = st.sh.target; st.sh.v = 0;
+        if(st.pill) st.pill.style.transform = 'scale(1,1)';
+        renderPillFrame(st);
+      }
+    }
+    st.raf = requestAnimationFrame(tick);
+  }
+
+  function syncDockPill(box, key){
+    var active = box.querySelector('button.on');
+    if(!active) return;
+    var w = active.offsetWidth, h = active.offsetHeight;
+    if(!w || !h) return;
+    var pill = ensurePill(box);
+    var st = getOrCreateState(key);
+    st.box = box;
+    st.pill = pill;
+    if(st.dragging) return;
+
+    var tx = active.offsetLeft, ty = active.offsetTop;
+    if(!st.init){
+      st.init = true;
+      st.sx.x = st.sx.target = tx; st.sx.v = 0;
+      st.sy.x = st.sy.target = ty; st.sy.v = 0;
+      st.sw.x = st.sw.target = w;  st.sw.v = 0;
+      st.sh.x = st.sh.target = h;  st.sh.v = 0;
+      renderPillFrame(st);
       return;
     }
 
-    /* 从上一颗按钮位置起跳：先横向拉伸跨过两颗按钮，再慢回弹收拢到新按钮 */
-    pill.classList.remove('phase-stretch','phase-settle');
-    pill.style.left=last.left+'px';
-    pill.style.top=last.top+'px';
-    pill.style.width=last.width+'px';
-    pill.style.height=last.height+'px';
-    pill.style.transform='scale(1,1)';
-    pill.style.opacity='1';
-    void pill.offsetWidth;
-
-    var movingRight=target.left>=last.left;
-    var spanLeft=Math.min(last.left,target.left);
-    var spanRight=Math.max(last.left+last.width,target.left+target.width);
-    var spanWidth=Math.max(target.width,spanRight-spanLeft);
-    var stretchLeft=movingRight
-      ? (last.left+(target.left-last.left)*0.14)
-      : (target.left);
-    var stretchWidth=Math.max(target.width,spanWidth*0.86);
-
-    pill.classList.add('phase-stretch');
-    pill.style.left=stretchLeft.toFixed(1)+'px';
-    pill.style.top=((last.top+target.top)/2).toFixed(1)+'px';
-    pill.style.width=stretchWidth.toFixed(1)+'px';
-    pill.style.height=target.height+'px';
-    pill.style.transform='scaleY(0.84)';
-
-    var tid=setTimeout(function(){
-      pill.classList.remove('phase-stretch');
-      pill.classList.add('phase-settle');
-      pill.style.left=target.left+'px';
-      pill.style.top=target.top+'px';
-      pill.style.width=target.width+'px';
-      pill.style.height=target.height+'px';
-      pill.style.transform='scaleY(1)';
-    },185);
-    pillTimers.set(pill,tid);
-    prevState[key]=target;
+    // 目标发生变化时才更新目标并启动弹簧；绝不打断正在跑的弹簧
+    var changed = Math.abs(st.sx.target - tx) > 0.5 || Math.abs(st.sy.target - ty) > 0.5 ||
+                  Math.abs(st.sw.target - w) > 0.5 || Math.abs(st.sh.target - h) > 0.5;
+    if(changed){
+      st.sx.target = tx;
+      st.sy.target = ty;
+      st.sw.target = w;
+      st.sh.target = h;
+      // 略微拉宽起跳宽度制造果冻牵拉感
+      st.sw.v += (w - st.sw.x) * 2 + Math.min(280, Math.abs(tx - st.sx.x) * 1.6);
+      startDockSpring(st);
+    } else if(!st.raf){
+      renderPillFrame(st);
+    }
   }
 
+  // Dock 栏 1:1 跟手滑动 + 松手速度接管
+  var activeDrag = null;
+  function findDockKey(box){
+    var idx = 0;
+    for(var i = 0; i < DOCK_KEYS.length; i++){
+      var list = document.querySelectorAll(DOCK_KEYS[i][0]);
+      for(var j = 0; j < list.length; j++){
+        if(list[j] === box) return getBoxKey(box, idx);
+        idx++;
+      }
+    }
+    return null;
+  }
+
+  document.addEventListener('pointerdown', function(e){
+    if(e.button && e.button !== 0) return;
+    var box = e.target && e.target.closest && e.target.closest(DOCK_SEL);
+    if(!box) return;
+    var key = findDockKey(box);
+    if(!key) return;
+    var st = getOrCreateState(key);
+    if(!st.init) syncDockPill(box, key);
+    if(!st.init) return;
+    activeDrag = {
+      id: e.pointerId,
+      box: box,
+      key: key,
+      st: st,
+      startX: e.clientX,
+      lastX: e.clientX,
+      lastT: nowMs(),
+      startLeft: st.sx.x,
+      vx: 0,
+      moved: false
+    };
+  }, true);
+
+  document.addEventListener('pointermove', function(e){
+    if(!activeDrag || e.pointerId !== activeDrag.id) return;
+    var dx = e.clientX - activeDrag.startX;
+    if(!activeDrag.moved && Math.abs(dx) < 6) return;
+    activeDrag.moved = true;
+    var st = activeDrag.st;
+    st.dragging = true;
+    if(st.raf){ cancelAnimationFrame(st.raf); st.raf = 0; }
+
+    var t = nowMs();
+    var dt = Math.max(0.004, (t - activeDrag.lastT) / 1000);
+    var instV = (e.clientX - activeDrag.lastX) / dt;
+    activeDrag.vx = activeDrag.vx * 0.45 + instV * 0.55;
+    activeDrag.lastX = e.clientX;
+    activeDrag.lastT = t;
+
+    // 1:1 跟手位移，超出边界带橡皮筋阻尼
+    var btns = activeDrag.box.querySelectorAll('button');
+    var minL = btns.length ? btns[0].offsetLeft : 0;
+    var lastB = btns.length ? btns[btns.length - 1] : null;
+    var maxL = lastB ? (lastB.offsetLeft + lastB.offsetWidth - st.sw.x) : minL;
+    var raw = activeDrag.startLeft + dx;
+    if(raw < minL) raw = minL - (minL - raw) * 0.28;
+    else if(raw > maxL) raw = maxL + (raw - maxL) * 0.28;
+
+    st.sx.x = raw;
+    st.sx.v = activeDrag.vx;
+    renderPillFrame(st);
+  }, true);
+
+  function finishDockDrag(e){
+    if(!activeDrag || (e.pointerId != null && e.pointerId !== activeDrag.id)) return;
+    var d = activeDrag;
+    activeDrag = null;
+    if(!d.moved) return;
+    var st = d.st;
+    st.dragging = false;
+
+    // 预测手指松手后的惯性落点，找最近的按钮
+    var btns = [...d.box.querySelectorAll('button')];
+    if(!btns.length) return;
+    var center = st.sx.x + st.sw.x * 0.5 + d.vx * 0.085;
+    var best = btns[0], bestDist = Infinity;
+    btns.forEach(function(b){
+      var bc = b.offsetLeft + b.offsetWidth * 0.5;
+      var dist = Math.abs(bc - center);
+      if(dist < bestDist){ bestDist = dist; best = b; }
+    });
+
+    // 把手指离开的速度 vx 接力给弹簧，然后触发目标按钮切换
+    st.sx.target = best.offsetLeft;
+    st.sy.target = best.offsetTop;
+    st.sw.target = best.offsetWidth;
+    st.sh.target = best.offsetHeight;
+    st.sx.v = Math.max(-2400, Math.min(2400, d.vx));
+    startDockSpring(st);
+
+    if(!best.classList.contains('on')){
+      setTimeout(function(){ best.click(); }, 0);
+    }
+  }
+  document.addEventListener('pointerup', finishDockDrag, true);
+  document.addEventListener('pointercancel', finishDockDrag, true);
+
+  /* 3. 全站按钮 & Dock 图标真实弹簧按压引擎 */
+  var BTN_SEL = 'button, .btn, .pill, .ios-row, .ios-account, .app, .home-app, .w, .rc2-row, .ms-card, .ms-tile, .ms-r, .ms-nr, .ms-lr, .ctc-plus, .ms-se';
+  var btnSprings = new WeakMap();
+  var activeBtns = new Set();
+  var btnRaf = 0, btnLastT = 0;
+
+  function stepAllBtns(t){
+    btnRaf = 0;
+    var dt = (t - btnLastT) / 1000;
+    btnLastT = t;
+    activeBtns.forEach(function(el){
+      var s = btnSprings.get(el);
+      if(!s || !el.isConnected){ activeBtns.delete(el); return; }
+      // 柔和的果冻弹簧：按下缩得实，松手有细腻 Q 弹回弹
+      var alive = stepSpring(s, dt, 290, 17);
+      if(alive){
+        el.style.transform = 'scale(' + s.x.toFixed(4) + ')';
+      } else {
+        s.x = s.target; s.v = 0;
+        el.style.transform = s.target === 1 ? '' : ('scale(' + s.target.toFixed(4) + ')');
+        if(s.target === 1) activeBtns.delete(el);
+      }
+    });
+    if(activeBtns.size) btnRaf = requestAnimationFrame(stepAllBtns);
+  }
+
+  function kickBtn(el, targetScale){
+    if(!el) return;
+    // 跳过桌面正在拖拽中的元素
+    if(el.closest && el.closest('.dragging')) return;
+    var s = btnSprings.get(el);
+    if(!s){ s = {x:1, v:0, target:1}; btnSprings.set(el, s); }
+    s.target = targetScale;
+    activeBtns.add(el);
+    if(!btnRaf){
+      btnLastT = nowMs();
+      btnRaf = requestAnimationFrame(stepAllBtns);
+    }
+  }
+
+  var pressedEl = null;
+  document.addEventListener('pointerdown', function(e){
+    if(e.button && e.button !== 0) return;
+    var el = e.target && e.target.closest && e.target.closest(BTN_SEL);
+    if(!el || el.disabled) return;
+    pressedEl = el;
+    var isIcon = el.classList.contains('app') || el.classList.contains('home-app') || el.classList.contains('ms-se') || el.classList.contains('ctc-plus');
+    kickBtn(el, isIcon ? 0.84 : 0.92);
+  }, true);
+
+  function releaseBtn(){
+    if(!pressedEl) return;
+    kickBtn(pressedEl, 1);
+    pressedEl = null;
+  }
+  document.addEventListener('pointerup', releaseBtn, true);
+  document.addEventListener('pointercancel', releaseBtn, true);
+
+  /* 4. 全局扫描与 DOM 变化监听 */
   function scanAll(){
     document.querySelectorAll('input[type="range"]').forEach(syncRange);
-    var idx=0;
+    var idx = 0;
     DOCK_KEYS.forEach(function(pair){
       document.querySelectorAll(pair[0]).forEach(function(box){
-        syncDockPill(box,getBoxKey(box,idx++));
+        syncDockPill(box, getBoxKey(box, idx++));
       });
     });
   }
 
-  var scheduled=false;
+  var scheduled = false;
   function scheduleScan(){
-    if(scheduled)return;
-    scheduled=true;
+    if(scheduled) return;
+    scheduled = true;
     requestAnimationFrame(function(){
-      scheduled=false;
+      scheduled = false;
       scanAll();
     });
   }
 
-  document.addEventListener('input',function(e){if(e.target&&e.target.type==='range')syncRange(e.target);},true);
-  document.addEventListener('change',function(e){if(e.target&&e.target.type==='range')syncRange(e.target);},true);
-  document.addEventListener('click',function(e){
-    if(e.target&&e.target.closest&&e.target.closest('#v-app .tabs, .ms-nav, .cr-cap, .seg')){
+  document.addEventListener('input', function(e){ if(e.target && e.target.type === 'range') syncRange(e.target); }, true);
+  document.addEventListener('change', function(e){ if(e.target && e.target.type === 'range') syncRange(e.target); }, true);
+  document.addEventListener('click', function(e){
+    if(e.target && e.target.closest && e.target.closest(DOCK_SEL)){
       scheduleScan();
-      setTimeout(scheduleScan,40);
     }
-  },true);
-  window.addEventListener('resize',scheduleScan);
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',scanAll);else scanAll();
+  }, true);
+  window.addEventListener('resize', scheduleScan);
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', scanAll);
+  else scanAll();
+
   if(window.MutationObserver){
     new MutationObserver(function(muts){
-      for(var i=0;i<muts.length;i++){
-        var m=muts[i];
-        if(m.target&&m.target.classList&&m.target.classList.contains('mio-jelly-pill'))continue;
-        if(m.type==='attributes'&&m.attributeName==='class'&&m.target.tagName==='BUTTON'){scheduleScan();break;}
-        if(m.addedNodes&&m.addedNodes.length){
-          var onlyPill=m.addedNodes.length===1&&m.addedNodes[0].classList&&m.addedNodes[0].classList.contains('mio-jelly-pill');
-          if(!onlyPill){scheduleScan();break;}
+      for(var i = 0; i < muts.length; i++){
+        var m = muts[i];
+        if(m.target && m.target.classList && m.target.classList.contains('mio-jelly-pill')) continue;
+        if(m.type === 'attributes' && m.attributeName === 'class' && m.target.tagName === 'BUTTON'){ scheduleScan(); break; }
+        if(m.addedNodes && m.addedNodes.length){
+          var onlyPill = m.addedNodes.length === 1 && m.addedNodes[0].classList && m.addedNodes[0].classList.contains('mio-jelly-pill');
+          if(!onlyPill){ scheduleScan(); break; }
         }
       }
-    }).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
+    }).observe(document.documentElement, {childList:true, subtree:true, attributes:true, attributeFilter:['class']});
   }
 })();
 </script>
