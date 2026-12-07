@@ -2986,6 +2986,39 @@ input[type="range"]:active::-moz-range-thumb{
   }
 })();
 </script>
+<style id="mio-fullscreen-css">
+/* 全屏与动态视口适配（改写自 ai-virtual-phone 的 android-fullscreen + phone-shell.css） */
+html[data-pwa-display-mode="fullscreen"] body,
+html[data-pwa-display-mode="fullscreen"] .view {
+  height: var(--mobile-visible-height, 100dvh);
+}
+@media (max-width: 500px) and (hover: none) and (pointer: coarse) {
+  html[data-pwa-display-mode="fullscreen"] .view {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+}
+</style>
+<style id="mio-workshop-css">
+/* 自制应用工坊（沙盒运行） */
+.mio-ws-mod{margin:18px 0 8px;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--card,var(--p));color:var(--text,var(--ink))}
+.mio-ws-title{font-size:16px;font-weight:700;margin-bottom:6px}
+.mio-ws-mod .note{margin:6px 0 12px;font-size:13px;color:var(--sub);line-height:1.6}
+.mio-ws-mod>.btn{width:100%;margin:0 0 12px}
+.mio-ws-list{display:flex;flex-direction:column;gap:8px}
+.mio-ws-row{display:flex;align-items:center;gap:10px;padding:9px 10px;border:1px solid var(--line);border-radius:12px;background:var(--p)}
+.mio-ws-ri{flex:none;width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(135deg,#6f9ff0,#8b6cf0);color:#fff;overflow:hidden}
+.mio-ws-ri svg{width:20px;height:20px}
+.mio-ws-rn{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.mio-ws-rn b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mio-ws-rn small{font-size:11.5px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mio-ws-row .btn{flex:none;width:auto;min-width:0;margin:0;padding:7px 12px;font-size:13px}
+.mio-ws-ic svg{width:26px;height:26px}
+/* 沙盒层：透明度按规范用常规淡入淡出；缩放/位移交给 JS 弹簧引擎 */
+.mio-ws-layer{position:fixed;inset:0;z-index:10080;display:none;align-items:stretch;justify-content:stretch;background:rgba(0,0,0,.55);opacity:0;transition:opacity .22s ease}
+.mio-ws-stage{position:relative;width:100%;height:100%;background:#fff;transform-origin:50% 50%;will-change:transform;overflow:hidden;transition:none!important}
+.mio-ws-stage iframe{display:block;width:100%;height:100%;border:0;background:#fff}
+.mio-ws-exit{position:absolute;top:calc(env(safe-area-inset-top, 0px) + 12px);right:14px;z-index:3;width:auto!important;min-width:0!important;margin:0!important;padding:9px 18px!important;border-radius:999px!important;background:rgba(20,22,30,.78)!important;color:#fff!important;border:1px solid rgba(255,255,255,.22)!important;backdrop-filter:blur(12px);font-size:14px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+</style>
 </head>
 <body>
 <!-- XSJ-SPLASH:BEGIN -->
@@ -3683,7 +3716,7 @@ setTimeout(function(){finish(false)},7600);
   </div>
   <div class="body settings-sub" id="settings-appearance" style="display:none">
     <div class="cap">外观</div><div class="seg" id="c-theme"><button data-v="light">白天</button><button data-v="dark">夜间</button><button data-v="auto">跟随系统</button></div>
-    <div class="cap">状态栏</div><div class="card"><label style="margin-top:0">顶部状态栏避让（安卓浏览器全屏用）</label><select id="c-sat"><option value="auto">自动</option><option value="0">不留白</option><option value="24">24</option><option value="28">28</option><option value="32">32</option><option value="36">36</option><option value="40">40</option><option value="44">44</option><option value="48">48</option></select><p class="note">安卓浏览器「完整全屏」时，系统状态栏盖住聊天顶栏的话，选一个高度（小米常见 28–36）。只对当前这台设备生效；iOS 不需要。</p></div>
+    <div class="cap">状态栏</div><div class="card"><label style="margin-top:0">顶部状态栏避让（安卓浏览器全屏用）</label><select id="c-sat"><option value="auto">自动</option><option value="0">不留白</option><option value="24">24</option><option value="28">28</option><option value="32">32</option><option value="36">36</option><option value="40">40</option><option value="44">44</option><option value="48">48</option></select><p class="note">安卓浏览器「完整全屏」时，系统状态栏盖住聊天顶栏的话，选一个高度（小米常见 28–36）。只对当前这台设备生效；iOS 不需要。</p><label class="chk" style="margin-top:12px"><input type="checkbox" id="c-immersive-fs" checked>沉浸全屏模式（安卓轻点屏幕自动隐藏系统状态栏）</label><p class="note">开启后，在安卓触屏上轻点屏幕会尝试进入系统全屏，隐藏状态栏；同时按 visualViewport 同步可视高度并避让顶部安全区。关闭则保持浏览器普通模式。本设置只保存在这台设备。</p></div>
     <div class="cap">字体</div><div class="card">
       <label style="margin-top:0">当前字体</label><select id="font-select"></select>
       <div class="font-preview" id="font-preview">字体预览 Aa 你好，世界 1234567890</div>
@@ -14709,5 +14742,423 @@ box-shadow:inset 0 0 0 1px rgba(255,255,255,.65),inset 0 1px 0 rgba(255,255,255,
 .xr-lb img{max-width:100%;max-height:82%;object-fit:contain;border-radius:6px}
 .xr-lb span{color:#fff;font-size:13px;opacity:.75}
 </style>
+<script id="mio-immersive-fs">
+(function(){
+  /* 安卓触屏全屏接管 + 动态视口与安全区适配
+   * 改写自 ai-virtual-phone 的 android-fullscreen.tsx + phone-shell.css 机制 */
+  var KEY = 'mio_immersive_fs';
+  var isImmersive = function(){ return localStorage.getItem(KEY) !== '0'; };
+  var isTouchMobile = function(){
+    return window.matchMedia && window.matchMedia('(max-width: 500px) and (hover: none) and (pointer: coarse)').matches;
+  };
+  function reqFs(){
+    var el = document.documentElement;
+    if(!el.requestFullscreen) return;
+    try{
+      var p = el.requestFullscreen();
+      if(p && p.catch) p.catch(function(){});
+    }catch(e){}
+  }
+  function exitFs(){
+    if(document.fullscreenElement && document.exitFullscreen){
+      try{
+        var p = document.exitFullscreen();
+        if(p && p.catch) p.catch(function(){});
+      }catch(e){}
+    }
+  }
+  function syncDisplayMode(){
+    var inFs = !!(document.fullscreenElement || (window.matchMedia && window.matchMedia('(display-mode: fullscreen)').matches));
+    var mode = inFs ? 'fullscreen' : (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches ? 'standalone' : 'browser');
+    document.documentElement.dataset.pwaDisplayMode = mode;
+  }
+  function syncViewportHeight(){
+    var h = (window.visualViewport && window.visualViewport.height) ? window.visualViewport.height : window.innerHeight;
+    document.documentElement.style.setProperty('--mobile-visible-height', Math.round(h) + 'px');
+  }
+  document.addEventListener('click', function(e){
+    if(!isTouchMobile() || !isImmersive()) return;
+    if(e.target && e.target.closest && e.target.closest('input, textarea, select')) return;
+    /* 工坊导入控件与沙盒层不触发宿主全屏请求，避免干扰文件选择与沙盒交互 */
+    if(e.target && e.target.closest && e.target.closest('#mio-ws-layer, [data-mio-ws]')) return;
+    if(!document.fullscreenElement) reqFs();
+  }, { passive: true });
+  document.addEventListener('fullscreenchange', syncDisplayMode);
+  window.addEventListener('resize', syncViewportHeight);
+  if(window.visualViewport) window.visualViewport.addEventListener('resize', syncViewportHeight);
+  syncDisplayMode();
+  syncViewportHeight();
+  /* 绑定设置开关 */
+  function bindSwitch(){
+    var chk = document.getElementById('c-immersive-fs');
+    if(!chk) return;
+    chk.checked = isImmersive();
+    chk.onchange = function(){
+      localStorage.setItem(KEY, chk.checked ? '1' : '0');
+      if(!chk.checked) exitFs();
+      else if(isTouchMobile()) reqFs();
+      syncDisplayMode();
+    };
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bindSwitch);
+  else bindSwitch();
+})();
+</script>
+<script id="mio-workshop">
+(function(){
+  'use strict';
+  /* 自制应用工坊（沙盒运行）
+   * 参考 ai-virtual-phone 的 app-market / custom-app-runner.tsx / computePackageHash：
+   * - localStorage['mio_workshop_apps'] 存 id/name/icon/html/sha256/installedAt
+   * - crypto.subtle.digest('SHA-256') 做防重校验
+   * - srcdoc 注入宿主安全区变量 --pwa-safe-top / --pwa-safe-bottom
+   * 缩放与位移动画遵守 AGENTS.md：统一弹簧物理，不用定时器或 CSS transition 分段；
+   * 透明度（遮罩淡入淡出）按规范用常规淡入淡出。 */
+  var KEY = 'mio_workshop_apps';
+  var esc = function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+  });};
+  function toast(msg, ms){
+    var t = document.getElementById('toast');
+    if(!t) return;
+    t.textContent = msg; t.classList.add('on');
+    clearTimeout(toast.h);
+    toast.h = setTimeout(function(){ t.classList.remove('on'); }, ms || 2600);
+  }
+  function loadApps(){
+    try{
+      var a = JSON.parse(localStorage.getItem(KEY) || '[]');
+      return (Array.isArray(a) ? a : []).filter(function(x){
+        return x && x.id && typeof x.html === 'string';
+      });
+    }catch(e){ return []; }
+  }
+  function saveApps(a){
+    try{ localStorage.setItem(KEY, JSON.stringify(a)); return true; }
+    catch(e){ toast('保存失败：本地存储空间不足，应用文件可能过大'); return false; }
+  }
+  function uid(){ return 'w' + Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
+
+  /* ---- SHA-256 包哈希（浏览器原生 crypto.subtle） ---- */
+  function computePackageHash(text){
+    var data = new TextEncoder().encode(text);
+    if(!(window.crypto && window.crypto.subtle && window.crypto.subtle.digest)){
+      return Promise.reject(new Error('当前环境不支持 SHA-256，请在 HTTPS 或 localhost 打开'));
+    }
+    return window.crypto.subtle.digest('SHA-256', data).then(function(buf){
+      var arr = new Uint8Array(buf), out = '';
+      for(var i=0;i<arr.length;i++) out += ('0' + arr[i].toString(16)).slice(-2);
+      return out;
+    });
+  }
+
+  /* ---- 宿主安全区实测（注入沙盒 srcdoc） ---- */
+  function hostSafeArea(){
+    var probe = document.createElement('div');
+    probe.style.cssText = 'position:fixed;left:0;right:0;top:env(safe-area-inset-top,0px);bottom:env(safe-area-inset-bottom,0px);width:0;height:0;visibility:hidden;pointer-events:none';
+    document.body.appendChild(probe);
+    var cs = getComputedStyle(probe);
+    var top = parseFloat(cs.top) || 0, bottom = parseFloat(cs.bottom) || 0;
+    document.body.removeChild(probe);
+    return {top:top, bottom:bottom};
+  }
+
+  /* ---- 组装 srcdoc：补齐文档骨架 + 注入 --pwa-safe-* ---- */
+  function buildSrcDoc(app){
+    var sa = hostSafeArea();
+    var vars = ':root{--pwa-safe-top:' + sa.top + 'px;--pwa-safe-bottom:' + sa.bottom + 'px;'
+      + '--pwa-safe-left:0px;--pwa-safe-right:0px}'
+      + 'html,body{margin:0;min-height:100%;box-sizing:border-box}'
+      + 'body{padding-top:var(--pwa-safe-top);padding-bottom:var(--pwa-safe-bottom)}';
+    var style = '<style id="mio-ws-host-vars">' + vars + '</style>';
+    var html = String(app.html || '');
+    if(!/<html[\s>]/i.test(html)){
+      html = '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">'
+        + '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
+        + '<title>' + esc(app.name) + '</title></head><body>' + html + '</body></html>';
+    }
+    if(/<head[^>]*>/i.test(html)) html = html.replace(/<head[^>]*>/i, function(m){ return m + style; });
+    else html = html.replace(/<html[^>]*>/i, function(m){ return m + '<head>' + style + '</head>'; });
+    return html;
+  }
+
+  /* ---- 弹簧缩放引擎（与 #mio-jelly-range-sync 同一物理模型，子步积分） ---- */
+  function now(){ return (window.performance && performance.now) ? performance.now() : Date.now(); }
+  function stepSpring(s, dt, k, c){
+    var remain = Math.min(0.032, Math.max(0.001, dt));
+    while(remain > 0){
+      var h = Math.min(0.004, remain);
+      var f = -k * (s.x - s.target) - c * s.v;
+      s.v += f * h; s.x += s.v * h; remain -= h;
+    }
+    return Math.abs(s.x - s.target) > 0.08 || Math.abs(s.v) > 0.4;
+  }
+  var scale = {x:1, v:0, target:1}, raf = 0, lastT = 0, pendingDone = null;
+  var layer = null, stage = null, frame = null, currentId = null, closed = true;
+  function renderScale(){ if(stage) stage.style.transform = 'scale(' + scale.x.toFixed(4) + ')'; }
+  function animateScale(target, done){
+    scale.target = target;
+    if(done) pendingDone = done;
+    if(raf) return;
+    lastT = now();
+    function tick(t){
+      raf = 0;
+      var dt = (t - lastT) / 1000; lastT = t;
+      var alive = stepSpring(scale, dt, 260, 19);
+      renderScale();
+      if(alive){ raf = requestAnimationFrame(tick); return; }
+      scale.x = scale.target; scale.v = 0; renderScale();
+      var f = pendingDone; pendingDone = null; if(f) f();
+    }
+    raf = requestAnimationFrame(tick);
+  }
+
+  /* ---- 沙盒层 ---- */
+  function ensureLayer(){
+    if(layer) return;
+    layer = document.createElement('div');
+    layer.id = 'mio-ws-layer'; layer.className = 'mio-ws-layer';
+    layer.setAttribute('data-mio-ws', '1');
+    layer.innerHTML = '<div class="mio-ws-stage" id="mio-ws-stage">'
+      + '<iframe id="mio-ws-frame" title="自制应用" sandbox="allow-scripts allow-forms allow-modals allow-popups"></iframe>'
+      + '<button class="btn mio-ws-exit" id="mio-ws-exit" type="button" data-mio-ws="1" data-ws-exit="1">退出</button>'
+      + '</div>';
+    document.body.appendChild(layer);
+    stage = layer.querySelector('#mio-ws-stage');
+    frame = layer.querySelector('#mio-ws-frame');
+  }
+  function openSandbox(id){
+    var apps = loadApps(), app = null;
+    for(var i=0;i<apps.length;i++) if(apps[i].id === id){ app = apps[i]; break; }
+    if(!app){ toast('应用不存在或已卸载'); return; }
+    ensureLayer();
+    currentId = id; closed = false;
+    frame.srcdoc = buildSrcDoc(app);
+    layer.style.display = 'flex';
+    requestAnimationFrame(function(){ layer.style.opacity = '1'; });
+    scale.x = 0.86; scale.v = 0; scale.target = 1; renderScale();
+    animateScale(1);
+  }
+  function finishClose(){
+    layer.style.display = 'none';
+    if(frame) frame.srcdoc = '';
+    scale.x = 1; scale.v = 0; scale.target = 1; renderScale();
+    currentId = null;
+  }
+  function closeSandbox(){
+    if(!layer || closed) return;
+    closed = true;
+    layer.style.opacity = '0';
+    animateScale(0.62, finishClose);
+  }
+
+  /* ---- 桌面图标 ---- */
+  var DEFAULT_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/></svg>';
+  var ICON_BASE = 'display:grid;place-items:center;flex:none;width:58px;height:58px;border-radius:16px;color:#fff;overflow:hidden;';
+  var ICON_BG = 'background:linear-gradient(135deg,#6f9ff0,#8b6cf0);';
+  function iconStyle(a){
+    var ic = String(a.icon || '').trim();
+    if(!ic || !/^(data:image\/|https?:\/\/)/i.test(ic)) return '';
+    return 'background-image:url("' + ic.replace(/["']/g, '') + '");background-size:cover;background-position:center;background-repeat:no-repeat;';
+  }
+  function renderDesktopIcons(){
+    var grid = document.getElementById('desktop-widgets') || document.querySelector('#home-page2 .home-app-grid');
+    if(!grid) return;
+    var olds = grid.querySelectorAll('[data-ws-app]');
+    for(var i=0;i<olds.length;i++) olds[i].parentNode.removeChild(olds[i]);
+    var apps = loadApps();
+    for(var k=0;k<apps.length;k++){
+      var a = apps[k], b = document.createElement('button');
+      b.type = 'button'; b.className = 'app home-app mio-ws-icon';
+      b.setAttribute('data-home-item', 'mio-ws:' + a.id);
+      b.setAttribute('data-ws-app', a.id);
+      b.setAttribute('data-mio-ws', '1');
+      var im = iconStyle(a);
+      b.innerHTML = '<i class="diary-icon mio-ws-ic" style="' + ICON_BASE + (im ? im : ICON_BG) + '">'
+        + (im ? '' : DEFAULT_SVG) + '</i><span>' + esc(a.name) + '</span>';
+      grid.appendChild(b);
+    }
+  }
+
+  /* ---- 仓库页工坊模块（MutationObserver 注入，完全不改动原有 repoRender） ---- */
+  function renderRepoModule(){
+    var root = document.getElementById('v-repo');
+    if(!root) return;
+    var wrap = root.querySelector('.of-wrap.xr');
+    if(!wrap) return;
+    var ta = wrap.querySelector('.xr-ta');
+    if(ta && !ta.querySelector('#mio-ws-top')){
+      var top = document.createElement('button');
+      top.className = 'xr-ic'; top.id = 'mio-ws-top'; top.type = 'button';
+      top.setAttribute('aria-label', '导入自制小应用');
+      top.setAttribute('data-mio-ws', '1');
+      top.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v11M7.5 9.5 12 14l4.5-4.5M5 20h14"/></svg>';
+      top.addEventListener('click', function(e){ e.stopPropagation(); pickFile(); });
+      ta.appendChild(top);
+    }
+    if(wrap.querySelector('#mio-ws-module')) return;
+    var mod = document.createElement('div');
+    mod.id = 'mio-ws-module'; mod.className = 'mio-ws-mod';
+    mod.setAttribute('data-mio-ws', '1');
+    mod.innerHTML = '<div class="mio-ws-title">自制应用工坊（沙盒运行）</div>'
+      + '<p class="note">导入 .html / .json 小应用，自动装到桌面网格，在独立 iframe 沙盒里运行，读不到主程序的数据。'
+      + '相同内容用 SHA-256 校验，不会重复安装。长按桌面图标或沙盒「退出」胶囊可卸载。</p>'
+      + '<button class="btn fill" id="mio-ws-import" type="button" data-mio-ws="1">＋ 导入自制小应用（.html / .json）</button>'
+      + '<input type="file" id="mio-ws-file" accept=".html,.htm,.json,text/html,application/json" hidden data-mio-ws="1">'
+      + '<div id="mio-ws-list" class="mio-ws-list"></div>';
+    wrap.appendChild(mod);
+    mod.querySelector('#mio-ws-import').addEventListener('click', function(e){ e.stopPropagation(); pickFile(); });
+    var file = mod.querySelector('#mio-ws-file');
+    file.addEventListener('change', function(e){
+      var f = e.target.files && e.target.files[0];
+      if(f) importFile(f);
+      e.target.value = '';
+    });
+  }
+  function renderList(){
+    var box = document.getElementById('mio-ws-list');
+    if(!box) return;
+    var apps = loadApps();
+    if(!apps.length){
+      box.innerHTML = '<p class="note">还没有自制应用。点上面的按钮导入一个 .html 文件或应用包 .json。</p>';
+      return;
+    }
+    box.innerHTML = apps.map(function(a){
+      var im = iconStyle(a);
+      return '<div class="mio-ws-row" data-mio-ws="1">'
+        + '<div class="mio-ws-ri" style="' + (im ? im : '') + '">' + (im ? '' : DEFAULT_SVG) + '</div>'
+        + '<div class="mio-ws-rn"><b>' + esc(a.name) + '</b><small>SHA-256 '
+        + esc(String(a.sha256 || '').slice(0,12)) + ' · '
+        + esc(new Date(a.installedAt || Date.now()).toLocaleDateString('zh-CN')) + '</small></div>'
+        + '<button class="btn mio-ws-open" type="button" data-ws-open="' + esc(a.id) + '" data-mio-ws="1">打开</button>'
+        + '<button class="btn del mio-ws-del" type="button" data-ws-del="' + esc(a.id) + '" data-mio-ws="1">卸载</button>'
+        + '</div>';
+    }).join('');
+  }
+  function renderAll(){ renderRepoModule(); renderList(); renderDesktopIcons(); }
+
+  /* ---- 导入（.html / .json）与 SHA-256 防重 ---- */
+  function pickFile(){
+    renderRepoModule();
+    var f = document.getElementById('mio-ws-file');
+    if(f) f.click(); else toast('请稍后再试');
+  }
+  function parsePackage(fname, text){
+    var base = fname.replace(/\.(html?|json)$/i, '').slice(0, 40) || '自制应用';
+    if(/\.json$/i.test(fname)){
+      var j;
+      try{ j = JSON.parse(text); }catch(e){ throw new Error('不是有效的 .json 应用包'); }
+      var html = j.html || j.entryHtml || j.code || j.content || j.entry || '';
+      if(typeof html !== 'string') html = '';
+      return {
+        name: String(j.name || j.title || base).slice(0, 40),
+        icon: String(j.icon || j.iconUrl || j.iconData || '').slice(0, 2000),
+        html: html
+      };
+    }
+    var name = base;
+    var t = text.match(/<title[^>]*>([^<]*)<\/title>/i);
+    if(t && t[1].trim()) name = t[1].trim().slice(0, 40);
+    var icon = '';
+    var lk = text.match(/<link[^>]+rel=["'](?:icon|apple-touch-icon)["'][^>]*>/i);
+    if(lk){ var h = lk[0].match(/href=["']([^"']+)["']/i); if(h) icon = h[1]; }
+    return {name:name, icon:icon, html:text};
+  }
+  function importFile(file){
+    var reader = new FileReader();
+    reader.onload = function(){
+      var app;
+      try{
+        app = parsePackage(file.name, String(reader.result || ''));
+        if(!app.html.trim()) throw new Error('没有找到应用内容（html）');
+      }catch(err){ toast('导入失败：' + (err && err.message || err)); return; }
+      computePackageHash(app.html).then(function(sha){
+        var apps = loadApps();
+        for(var i=0;i<apps.length;i++){
+          if(apps[i].sha256 === sha){ toast('该应用已安装，无需重复导入'); return; }
+        }
+        var rec = {id:uid(), name:app.name, icon:app.icon, html:app.html, sha256:sha, installedAt:Date.now()};
+        apps.unshift(rec);
+        if(!saveApps(apps)) return;
+        renderAll();
+        toast('已安装「' + rec.name + '」，图标已放到桌面');
+      }).catch(function(err){ toast(String(err && err.message || err)); });
+    };
+    reader.onerror = function(){ toast('文件读取失败'); };
+    reader.readAsText(file);
+  }
+  function uninstall(id){
+    var apps = loadApps(), app = null;
+    for(var i=0;i<apps.length;i++) if(apps[i].id === id){ app = apps[i]; break; }
+    if(!app) return;
+    if(!confirm('卸载自制应用「' + app.name + '」？桌面图标和本地内容会一并删除。')) return;
+    saveApps(apps.filter(function(a){ return a.id !== id; }));
+    renderAll();
+    if(currentId === id) closeSandbox();
+    toast('已卸载「' + app.name + '」');
+  }
+
+  /* ---- 事件代理（capture 阶段，阻止冒泡到主程序路由） ---- */
+  var skipClick = false, lpTimer = null;
+  document.addEventListener('click', function(e){
+    var t = e.target;
+    var own = t && t.closest && t.closest('[data-ws-app],[data-ws-open],[data-ws-del],[data-ws-exit]');
+    if(skipClick){
+      if(own){ skipClick = false; e.preventDefault(); e.stopPropagation(); }
+      return;
+    }
+    if(!own) return;
+    e.preventDefault(); e.stopPropagation();
+    var del = t.closest('[data-ws-del]');
+    if(del){ uninstall(del.getAttribute('data-ws-del')); return; }
+    var op = t.closest('[data-ws-open]');
+    if(op){ openSandbox(op.getAttribute('data-ws-open')); return; }
+    var ex = t.closest('[data-ws-exit]');
+    if(ex){ closeSandbox(); return; }
+    var ic = t.closest('[data-ws-app]');
+    if(ic){ openSandbox(ic.getAttribute('data-ws-app')); return; }
+  }, true);
+
+  /* 长按卸载：桌面图标 / 沙盒退出胶囊 */
+  function markSkip(){ skipClick = true; setTimeout(function(){ skipClick = false; }, 900); }
+  document.addEventListener('pointerdown', function(e){
+    if(e.button) return;
+    var t = e.target && e.target.closest && e.target.closest('[data-ws-app],[data-ws-exit]');
+    if(!t) return;
+    clearTimeout(lpTimer);
+    lpTimer = setTimeout(function(){
+      lpTimer = null; markSkip();
+      var id = t.getAttribute('data-ws-app') || currentId;
+      if(id) uninstall(id);
+    }, 650);
+  }, true);
+  ['pointerup','pointercancel','pointerleave'].forEach(function(ev){
+    document.addEventListener(ev, function(){ clearTimeout(lpTimer); lpTimer = null; }, true);
+  });
+
+  /* ---- 初始化：等 DOM 就绪，并跟随 #v-repo 的重建自动重新注入 ---- */
+  function init(){
+    renderAll();
+    var repo = document.getElementById('v-repo');
+    if(repo && window.MutationObserver){
+      new MutationObserver(function(){ renderRepoModule(); }).observe(repo, {childList:true, subtree:true});
+    }
+    var grid = document.getElementById('desktop-widgets');
+    if(grid && window.MutationObserver){
+      var pending = false;
+      new MutationObserver(function(){
+        if(pending) return;
+        pending = true;
+        requestAnimationFrame(function(){
+          pending = false;
+          if(!grid.querySelector('[data-ws-app]') && loadApps().length) renderDesktopIcons();
+        });
+      }).observe(grid, {childList:true});
+    }
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
 </body>
 </html>
