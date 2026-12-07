@@ -14,3 +14,4 @@ alwaysApply: true
 - 不得回退为基于固定时长定时器（`setTimeout`）或 CSS `transition` 的两段式 / 分段动画。
 - 拖动过程必须 1:1 跟手，松手时用弹簧接管手指离开时的瞬时速度。
 - 颜色、透明度等不改变位置的视觉属性，继续使用常规淡入淡出即可。
+- 全站所有子应用中的可点击按钮与图标（包括带 data-a、data-go、role=button 或 cursor: pointer 的中小尺寸控件，不仅限于 `<button>`）均需纳入全局弹簧按压与释放动画范围。

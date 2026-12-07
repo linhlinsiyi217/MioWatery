@@ -2881,13 +2881,46 @@ input[type="range"]:active::-moz-range-thumb{
   document.addEventListener('pointerup', finishDockDrag, true);
   document.addEventListener('pointercancel', finishDockDrag, true);
 
-  /* 3. 全站按钮 & Dock 图标真实弹簧按压引擎 */
-  /* 只对真正的按钮与图标生效；列表行 / 大卡片（.ios-row / .w / .ms-card 等）不参与，
-     防止滑屏时整行跟着抖动 */
-  var BTN_SEL = 'button, .btn, .pill, .app, .home-app, .ctc-plus, .ms-se';
+  /* 3. 全站按钮 / 图标 弹簧按压引擎
+   * - findSpringBtn：优先匹配明确可点击控件；兜底匹配最近的 cursor:pointer 中小控件
+   * - 排除输入框本身与拖拽中元素；整行大列表 / 大卡片（尺寸超限）不纳入，防止滑屏抖动
+   * - 45ms 延迟 + 5px 移动取消防误触；临界阻尼 k=320,c=36（zeta≈1.006）默认不回弹
+   * - 快速轻点（延迟窗口内松手）补一次 0.94→1.0 的临界阻尼瞬时脉冲，保证快点手感 */
+  var BTN_SEL = 'button, [role="button"], a[href], summary, .btn, .pill, .app, .home-app, .ctc-plus, .ms-se, [data-go], [data-a], [data-back], [data-chat], [data-prof], label.chk, .lf-tabs button, .profile-tabs button';
+  var EXCLUDE_SEL = 'input, textarea, select';
+  var FALLBACK_MAX_W = 260, FALLBACK_MAX_H = 120;
   var btnSprings = new WeakMap();
   var activeBtns = new Set();
   var btnRaf = 0, btnLastT = 0;
+
+  /* 目标匹配：返回应参与弹簧按压的元素，或 null */
+  function findSpringBtn(target){
+    if(!target || target.nodeType !== 1) return null;
+    // 排除输入控件本身（点输入框聚焦，不缩放）
+    if(target.matches && target.matches(EXCLUDE_SEL)) return null;
+    // 排除拖拽中的元素
+    if(target.closest && target.closest('.dragging')) return null;
+    // 1) 优先匹配：向上找最近的明确可点击控件
+    var el = target.closest(BTN_SEL);
+    if(el && !el.disabled) return el;
+    // 2) 兜底匹配：沿 DOM 向上找最近的 cursor:pointer 元素，尺寸够小才纳入
+    var node = target, hops = 0;
+    while(node && node.nodeType === 1 && hops < 6){
+      if(node.matches && node.matches(EXCLUDE_SEL)) return null;
+      if(node.classList && node.classList.contains('dragging')) return null;
+      try {
+        if(window.getComputedStyle(node).cursor === 'pointer'){
+          var r = node.getBoundingClientRect();
+          // 整行大列表 / 整张大卡片不纳入，防止滑屏时抖动
+          if(r.width > 0 && r.height > 0 && r.width <= FALLBACK_MAX_W && r.height <= FALLBACK_MAX_H) return node;
+          return null;
+        }
+      } catch(e){}
+      node = node.parentElement || null;
+      hops++;
+    }
+    return null;
+  }
 
   function stepAllBtns(t){
     btnRaf = 0;
@@ -2896,10 +2929,12 @@ input[type="range"]:active::-moz-range-thumb{
     activeBtns.forEach(function(el){
       var s = btnSprings.get(el);
       if(!s || !el.isConnected){ activeBtns.delete(el); return; }
-      // 临界阻尼弹簧：k=320, c=36，zeta=c/(2*sqrt(k))≈1.006>=1，
-      // 松手顺滑停稳、不再来回震荡抖动（AGENTS.md「默认不回弹」）
-      var alive = stepSpring(s, dt, 320, 36);
-      if(alive){
+      // 临界阻尼弹簧：k=320, c=36，zeta=c/(2*sqrt(k))≈1.006>=1，默认不回弹震荡
+      stepSpring(s, dt, 320, 36);
+      // 按钮位移是 scale(0~1) 量级，用更精细的收敛阈值，
+      // 保证 0.94→1.0 快点脉冲也能完整播放顺滑回弹，不被粗阈值提前截断
+      var moving = Math.abs(s.x - s.target) > 0.0015 || Math.abs(s.v) > 0.02;
+      if(moving){
         el.style.transform = 'scale(' + s.x.toFixed(4) + ')';
       } else {
         s.x = s.target; s.v = 0;
@@ -2924,9 +2959,25 @@ input[type="range"]:active::-moz-range-thumb{
     }
   }
 
-  /* 滑动防误触：pointerdown 后延迟 55ms 才触发按压缩小；
-     期间若 pointermove 位移超过 5px（判定为滑屏而非点击），立即取消触发并顺滑归位 */
-  var PRESS_DELAY = 55, MOVE_TOL = 5;
+  /* 快速轻点脉冲：把位移瞬时压到 fromScale，再用临界阻尼弹簧顺滑弹回 1.0 */
+  function pulseBtn(el, fromScale){
+    if(!el) return;
+    if(el.closest && el.closest('.dragging')) return;
+    var s = btnSprings.get(el);
+    if(!s){ s = {x:1, v:0, target:1}; btnSprings.set(el, s); }
+    s.x = fromScale; s.v = 0; s.target = 1;
+    el.style.transform = 'scale(' + fromScale.toFixed(4) + ')';
+    activeBtns.add(el);
+    if(!btnRaf){
+      btnLastT = nowMs();
+      btnRaf = requestAnimationFrame(stepAllBtns);
+    }
+  }
+
+  /* 滑动防误触：pointerdown 后延迟 45ms 才触发按压缩小；
+     期间若 pointermove 位移超过 5px（判定为滑屏而非点击），立即取消触发并顺滑归位；
+     若在 45ms 内就松手（快速轻点），补一次轻量瞬时脉冲，确保快点也有明显弹簧手感 */
+  var PRESS_DELAY = 45, MOVE_TOL = 5, QUICK_PULSE = 0.94;
   var press = null;
   function endPress(settle){
     if(!press) return;
@@ -2937,8 +2988,8 @@ input[type="range"]:active::-moz-range-thumb{
   }
   document.addEventListener('pointerdown', function(e){
     if(e.button && e.button !== 0) return;
-    var el = e.target && e.target.closest && e.target.closest(BTN_SEL);
-    if(!el || el.disabled) return;
+    var el = findSpringBtn(e.target);
+    if(!el) return;
     endPress(true);
     var isIcon = el.classList.contains('app') || el.classList.contains('home-app') || el.classList.contains('ms-se') || el.classList.contains('ctc-plus');
     var p = {
@@ -2963,10 +3014,16 @@ input[type="range"]:active::-moz-range-thumb{
 
   function releaseBtn(e){
     if(!press || (e && e.pointerId != null && e.pointerId !== press.id)) return;
-    endPress(true);
+    var p = press;
+    var quick = !p.fired;          // 延迟窗口内就松手 = 快速轻点
+    endPress(true);                // 清 timer；已缩小则顺滑归位
+    if(quick) pulseBtn(p.el, QUICK_PULSE);  // 快点补一次 0.94→1.0 临界阻尼脉冲
   }
   document.addEventListener('pointerup', releaseBtn, true);
-  document.addEventListener('pointercancel', releaseBtn, true);
+  document.addEventListener('pointercancel', function(e){
+    if(!press || (e && e.pointerId != null && e.pointerId !== press.id)) return;
+    endPress(true);               // 系统取消手势：只归位，不补脉冲
+  }, true);
 
   /* 4. 全局扫描与 DOM 变化监听 */
   function scanAll(){
