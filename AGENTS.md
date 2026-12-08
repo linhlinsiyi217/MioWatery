@@ -7,3 +7,15 @@
 本规范适用于本项目所有新增或修改的交互动画，任何位移、拖拽、缩放类交互都应遵守，不得回退为基于固定时长定时器或 CSS transition 的分段动画。
 
 全站所有子应用中的可点击按钮与图标（包括带 data-a、data-go、role=button 或 cursor: pointer 的中小尺寸控件，不仅限于 `<button>`）均需纳入全局弹簧按压与释放动画范围。
+
+## 「同步上游」标准工作流
+
+当用户说「同步上游」时，自动按以下流程执行，无需再次确认：
+
+1. **拉取上游更新**：确认已配置 upstream（`https://github.com/water649/MioWatery.git`），未配置则先 `git remote add upstream ...`；执行 `git fetch upstream`（网络抖动时加 `-c http.version=HTTP/1.1` 重试）；运行 `git log HEAD..upstream/main --oneline` 列出本次新增提交。若无落后提交，告知用户无需合并即可（但仍完成第 3、4 步的规则落地与校验推送）。
+2. **冲突自动处理规则**：
+   - 业务功能与代码：上游新增的所有功能、bug 修复、`index.html` 主体业务逻辑、以及 `server/` 目录，一律以 `upstream/main` 最新版为准。
+   - 完整保留定制模块：① `index.html` 的弹簧物理动画块（`#mio-jelly-polish` 与 `#mio-jelly-range-sync`，含 Dock 跟手滑动胶囊、全站可点击小控件弹簧、防误触与键盘防抖）；② 移动端触屏全屏接管（`c-immersive-fs` 开关、`requestFullscreen` 与防抖视口同步）；③ 设置页及桌面组件的中文汉化（上游本次新增的英文界面/选项顺手一并汉化成中文）；④ `manifest.json`（fullscreen 全屏配置）、`sw.js`、真 PNG 图标，以及 `AGENTS.md` / `CLAUDE.md` / `.cursor/rules/animation.mdc`。
+   - 不要恢复已弃用模块：不得重新引入已删除的工坊沙盒（`mio_workshop_apps`）。
+3. **校验与推送**：运行 `node --check` 检查全部内联 script 与 `sw.js`，并用无头浏览器实测，确认 0 JS 报错且全屏、弹簧动画正常后，提交并 `git push origin main` 触发 Vercel 自动部署；最后给用户一份本次上游更新内容的中文摘要。
+4. **推送通道兜底**：本地 `github.com` git/HTTPS 通道若 TLS 抖动或无写凭证，加 `-c http.version=HTTP/1.1` 并用已授权的 PAT（`http.extraheader=Authorization: Basic ...`）；仍失败则改用 GitHub Git Data API（blob → tree → commit → PATCH `refs/heads/main`）等价提交。令牌用完即删、输出脱敏。
