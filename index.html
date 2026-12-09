@@ -2574,31 +2574,52 @@ input[type="range"]:active::-moz-range-thumb{
 
 /* 4. 滑动果冻胶囊 Dock 栏（1:1 跟手 + 物理弹簧接住速度） */
 #v-app .tabs,
+.tabs2,
 .ms-nav,
 .cr-cap,
 .seg,
+.seg2,
+.wl-seg,
+.of-seg,
+.of-sub,
+.of-m3,
+.dc-tabs,
+.dy-seg,
+.iff-tabs,
 .lf-tabs,
-.seg2{
+.lf-seg,
+.lf-flt,
+.lf-cars,
+.lf-tb,
+.mg-seg,
+.mg-skin,
+.ph-tabs,
+.profile-tabs,
+.sf-seg,
+.sh-tabs,
+.tb-bar,
+.tw-nav,
+.tw-tabs,
+.wb-scope-switch,
+.wx-tabs,
+.xk-era,
+.yt-tabs,
+.yt-nav,
+.yt-chp,
+.yt-rl,
+.mu-nav{
   position:relative;
   isolation:isolate;
   touch-action:pan-y;
 }
-#v-app .tabs.has-jelly-pill button,
-#v-app .tabs.has-jelly-pill button.on,
-.ms-nav.has-jelly-pill button,
-.ms-nav.has-jelly-pill button.on,
-.cr-cap.has-jelly-pill button,
-.cr-cap.has-jelly-pill button.on,
-.seg.has-jelly-pill button,
-.seg.has-jelly-pill button.on,
-.lf-tabs.has-jelly-pill button,
-.lf-tabs.has-jelly-pill button.on,
-.seg2.has-jelly-pill button,
-.seg2.has-jelly-pill button.on{
+/* 所有纳入果冻胶囊的横排切换栏：高亮背景/边框统一交由 .mio-jelly-pill 承接，杜绝双重背景 */
+.has-jelly-pill > button,
+.has-jelly-pill > button.on{
   position:relative;
   z-index:1;
   background:transparent!important;
   box-shadow:none!important;
+  border-color:transparent!important;
   transition:color .22s ease,opacity .22s ease!important;
 }
 .mio-jelly-pill{
@@ -2637,7 +2658,7 @@ input[type="range"]:active::-moz-range-thumb{
    * ========================================================= */
   var nowMs = function(){return (window.performance && performance.now) ? performance.now() : Date.now();};
 
-  function stepSpring(s, dtSec, k, c){
+  function stepSpring(s, dtSec, k, c, epsX, epsV){
     // 子步积分保证高刷屏与普通屏手感一致
     var remain = Math.min(0.032, Math.max(0.001, dtSec));
     while(remain > 0){
@@ -2647,7 +2668,9 @@ input[type="range"]:active::-moz-range-thumb{
       s.x += s.v * step;
       remain -= step;
     }
-    return Math.abs(s.x - s.target) > 0.08 || Math.abs(s.v) > 0.4;
+    if(epsX == null) epsX = 0.08;
+    if(epsV == null) epsV = 0.4;
+    return Math.abs(s.x - s.target) > epsX || Math.abs(s.v) > epsV;
   }
 
   /* 1. 滑杆进度同步 */
@@ -2664,9 +2687,66 @@ input[type="range"]:active::-moz-range-thumb{
   }
 
   /* 2. Dock / 分段栏 1:1 跟手滑动 + 速度接管弹簧胶囊 */
-  var DOCK_SEL = '#v-app .tabs, .ms-nav, .cr-cap, .seg, .lf-tabs, .seg2';
-  var DOCK_KEYS = [['#v-app .tabs','app-tabs'], ['.ms-nav','ms-nav'], ['.cr-cap','cr-cap'], ['.seg','seg'], ['.lf-tabs','lf-tabs'], ['.seg2','seg2']];
+  var DOCK_SEL = '#v-app .tabs, .tabs2, .ms-nav, .cr-cap, .seg, .seg2, .wl-seg, .of-seg, .of-sub, .of-m3, .dc-tabs, .dy-seg, .iff-tabs, .lf-tabs, .lf-seg, .lf-flt, .lf-cars, .lf-tb, .mg-seg, .mg-skin, .ph-tabs, .profile-tabs, .sf-seg, .sh-tabs, .tb-bar, .tw-nav, .tw-tabs, .wb-scope-switch, .wx-tabs, .xk-era, .yt-tabs, .yt-nav, .yt-chp, .yt-rl, .mu-nav';
+  var DOCK_KEYS = [
+    ['#v-app .tabs','app-tabs'], ['.tabs2','tabs2'], ['.ms-nav','ms-nav'], ['.cr-cap','cr-cap'],
+    ['.seg','seg'], ['.seg2','seg2'], ['.wl-seg','wl-seg'], ['.of-seg','of-seg'], ['.of-sub','of-sub'],
+    ['.of-m3','of-m3'], ['.dc-tabs','dc-tabs'], ['.dy-seg','dy-seg'], ['.iff-tabs','iff-tabs'],
+    ['.lf-tabs','lf-tabs'], ['.lf-seg','lf-seg'], ['.lf-flt','lf-flt'], ['.lf-cars','lf-cars'], ['.lf-tb','lf-tb'],
+    ['.mg-seg','mg-seg'], ['.mg-skin','mg-skin'], ['.ph-tabs','ph-tabs'], ['.profile-tabs','profile-tabs'],
+    ['.sf-seg','sf-seg'], ['.sh-tabs','sh-tabs'], ['.tb-bar','tb-bar'], ['.tw-nav','tw-nav'], ['.tw-tabs','tw-tabs'],
+    ['.wb-scope-switch','wb-scope-switch'], ['.wx-tabs','wx-tabs'], ['.xk-era','xk-era'],
+    ['.yt-tabs','yt-tabs'], ['.yt-nav','yt-nav'], ['.yt-chp','yt-chp'], ['.yt-rl','yt-rl'], ['.mu-nav','mu-nav']
+  ];
   var dockStates = {};
+  var autoDocks = [];                       // 自动兜底发现的横排切换栏（兼容未来新应用）
+  var autoIds = new WeakMap(), autoSeq = 0;
+  function getAutoId(el){
+    if(!autoIds.has(el)) autoIds.set(el, 'auto:' + (++autoSeq));
+    return autoIds.get(el);
+  }
+  /* 横向 flex/grid、高度 ≤76px、单行不换行、直接含 ≥2 个 button 且恰好 1 个 .on */
+  function isHorizontalDock(el){
+    if(!el || el.nodeType !== 1 || el.matches(DOCK_SEL)) return false;
+    var cs;
+    try{ cs = window.getComputedStyle(el); }catch(e){ return false; }
+    var d = cs.display;
+    if(d !== 'flex' && d !== 'inline-flex' && d !== 'grid' && d !== 'inline-grid') return false;
+    if(cs.flexWrap === 'wrap' || cs.flexWrap === 'wrap-reverse') return false;
+    var h = el.getBoundingClientRect().height;
+    if(!h || h > 76) return false;
+    var btns = 0, on = 0;
+    for(var i = 0; i < el.children.length; i++){
+      var ch = el.children[i];
+      if(ch.tagName === 'BUTTON'){
+        btns++;
+        if(ch.classList.contains('on')) on++;
+      }
+    }
+    return btns >= 2 && on === 1;
+  }
+  function discoverAutoDocks(){
+    autoDocks = [];
+    var all = document.querySelectorAll('div,nav,section,header,footer,ul,ol,span');
+    for(var i = 0; i < all.length; i++){
+      if(isHorizontalDock(all[i])) autoDocks.push(all[i]);
+    }
+  }
+  function findAutoDock(target){
+    var node = target;
+    while(node && node.nodeType === 1 && node !== document.documentElement){
+      for(var i = 0; i < autoDocks.length; i++){
+        if(autoDocks[i] === node) return node;
+      }
+      node = node.parentElement;
+    }
+    return null;
+  }
+  function findDockBox(target){
+    if(!target) return null;
+    var box = target.closest && target.closest(DOCK_SEL);
+    return box || findAutoDock(target);
+  }
 
   function getBoxKey(box, idx){
     if(box.id) return 'id:' + box.id;
@@ -2729,11 +2809,11 @@ input[type="range"]:active::-moz-range-thumb{
       if(st.dragging) return;
       var dt = (t - st.lastT) / 1000;
       st.lastT = t;
-      // 临界阻尼弹簧：k=320, c=36，zeta≈1.006>=1，松手顺滑停稳、不来回震荡
-      var a = stepSpring(st.sx, dt, 320, 36);
-      var b = stepSpring(st.sy, dt, 320, 36);
-      var c = stepSpring(st.sw, dt, 320, 36);
-      var d = stepSpring(st.sh, dt, 320, 36);
+      // 全站唯一果冻弹簧：k=210, c=18（ζ≈0.62 欠阻尼，松手自然过冲回弹）
+      var a = stepSpring(st.sx, dt, 210, 18);
+      var b = stepSpring(st.sy, dt, 210, 18);
+      var c = stepSpring(st.sw, dt, 210, 18);
+      var d = stepSpring(st.sh, dt, 210, 18);
       renderPillFrame(st);
       if(a || b || c || d){
         st.raf = requestAnimationFrame(tick);
@@ -2798,12 +2878,15 @@ input[type="range"]:active::-moz-range-thumb{
         idx++;
       }
     }
+    for(var k = 0; k < autoDocks.length; k++){
+      if(autoDocks[k] === box) return getAutoId(box);
+    }
     return null;
   }
 
   document.addEventListener('pointerdown', function(e){
     if(e.button && e.button !== 0) return;
-    var box = e.target && e.target.closest && e.target.closest(DOCK_SEL);
+    var box = findDockBox(e.target);
     if(!box) return;
     var key = findDockKey(box);
     if(!key) return;
@@ -2888,22 +2971,17 @@ input[type="range"]:active::-moz-range-thumb{
   document.addEventListener('pointerup', finishDockDrag, true);
   document.addEventListener('pointercancel', finishDockDrag, true);
 
-  /* 3. 全站按钮 / 图标 双轴果冻弹簧按压引擎
-   * - findSpringBtn：优先匹配明确可点击控件；兜底匹配最近的 cursor:pointer 中小控件
-   * - 排除输入框本身与拖拽中元素；整行大列表 / 大卡片（尺寸超限）不纳入，防止滑屏抖动
-   * - 双轴独立弹簧 sx/sy（体积守恒果冻拉伸）：
-   *   按下压扁拉宽(sx≈1.05, sy≈0.87)，松手/快点先纵向拉长横向收窄过冲(sx≈0.95, sy≈1.06)，
-   *   再用略带 Q 弹的弹簧 k=260,c=17（zeta≈0.53<1）温柔收敛回 (1,1)，肉眼可见拉伸回弹
-   * - 45ms 延迟 + 5px 移动取消防误触；滑屏取消用临界阻尼归位、不触发果冻
-   * - 行内元素（display:inline）驱动 transform 前自动转 inline-block，深层子应用按钮也生效 */
-  var BTN_SEL = 'button, [role="button"], a[href], summary, .btn, .pill, .app, .home-app, .ctc-plus, .ms-se, [data-go], [data-a], [data-back], [data-chat], [data-prof], label.chk, [onclick], .bk, .ib2, .dl, .ms-dots, .ms-ctl button, .ms-chips button, .ms-qqbar button, .lf-tabs button, .profile-tabs button, .seg2 button, [data-tab], [data-view], [data-id]';
+  /* 3. 全站按钮 / 图标统一果冻弹簧（单一 sx 弹簧 + 体积守恒）
+   * - 全站唯一参数 k=210, c=18（ζ≈0.62 欠阻尼，松手自然过冲回弹）
+   * - 体积守恒 scaleY = 1 / Math.sqrt(scaleX)：按下拉宽压扁，回弹过冲时自然收窄拉长
+   * - 45ms 延迟 + 5px 移动取消的滑屏防误触；行内元素自动转 inline-block
+   * - 快速轻点补蓄力脉冲，让同一根弹簧立即播放回弹
+   */
+  var BTN_SEL = 'button, [role="button"], a[href], summary, .btn, .pill, .app, .home-app, .bk, .ib2, .dl, .ctc-plus, .ms-se, [data-go], [data-a], [data-mc], [data-back], [data-chat], [data-prof], [data-tab], [data-view], [data-id], label.chk, [onclick], .ms-dots, .ms-ctl button, .ms-chips button, .ms-qqbar button, .lf-tabs button, .profile-tabs button, .seg2 button';
   var EXCLUDE_SEL = 'input, textarea, select';
   var FALLBACK_MAX_W = 440, FALLBACK_MAX_H = 96;
-  var BTN_K_PRESS = 320, BTN_C_PRESS = 36;     // 按下：临界阻尼，快速压扁到位、不抖
-  var BTN_K_RELEASE = 260, BTN_C_RELEASE = 17; // 松手：略带 Q 弹，温柔收敛回弹
-  var SX_PRESS = 1.05, SY_PRESS = 0.87;        // 按下压扁拉宽（面积≈0.91）
-  var SX_ICON_PRESS = 1.09, SY_ICON_PRESS = 0.80; // 桌面图标按得更深
-  var SX_OS = 0.95, SY_OS = 1.06;              // 松手过冲：纵向拉长、横向收窄（面积≈1.01）
+  var BTN_K = 210, BTN_C = 18;
+  var SX_PRESS = 1.06, SX_ICON_PRESS = 1.10;
   var btnSprings = new WeakMap();
   var activeBtns = new Set();
   var btnRaf = 0, btnLastT = 0;
@@ -2942,14 +3020,16 @@ input[type="range"]:active::-moz-range-thumb{
   function getBtnSpring(el){
     var s = btnSprings.get(el);
     if(!s){
-      s = {
-        sx: {x:1, v:0, target:1},
-        sy: {x:1, v:0, target:1},
-        mode: 'idle'   // 'press' 临界阻尼 | 'release' Q 弹
-      };
+      s = {x:1, v:0, target:1, holding:false};
       btnSprings.set(el, s);
     }
     return s;
+  }
+
+  function renderBtn(el, s){
+    var sx = s.x;
+    var sy = 1 / Math.sqrt(sx);
+    el.style.transform = 'scale(' + sx.toFixed(4) + ',' + sy.toFixed(4) + ')';
   }
 
   function wakeBtns(){
@@ -2963,68 +3043,61 @@ input[type="range"]:active::-moz-range-thumb{
     activeBtns.forEach(function(el){
       var s = btnSprings.get(el);
       if(!s || !el.isConnected){ activeBtns.delete(el); return; }
-      var k = s.mode === 'press' ? BTN_K_PRESS : BTN_K_RELEASE;
-      var c = s.mode === 'press' ? BTN_C_PRESS : BTN_C_RELEASE;
-      stepSpring(s.sx, dt, k, c);   // 独立横向弹簧
-      stepSpring(s.sy, dt, k, c);   // 独立纵向弹簧
-      var sx = s.sx.x, sy = s.sy.x;
-      // scale 量级的精细收敛阈值，保证果冻回弹完整播放不被粗阈值截断
-      var moving = Math.abs(sx - 1) > 0.0008 || Math.abs(sy - 1) > 0.0008 ||
-                   Math.abs(s.sx.v) > 0.01 || Math.abs(s.sy.v) > 0.01;
-      if(moving){
-        el.style.transform = 'scale(' + sx.toFixed(4) + ',' + sy.toFixed(4) + ')';
-      } else {
-        s.sx.x = s.sx.target = 1; s.sx.v = 0;
-        s.sy.x = s.sy.target = 1; s.sy.v = 0;
-        el.style.transform = '';
-        s.mode = 'idle';
+      var moving = stepSpring(s, dt, BTN_K, BTN_C, 0.0008, 0.01);
+      renderBtn(el, s);
+      if(moving) return;
+      if(s.holding){          // 按下蓄力完成：保持形变，等松手交给同一根弹簧回弹
         activeBtns.delete(el);
+        return;
       }
+      s.x = s.target = 1; s.v = 0;
+      el.style.transform = '';
+      activeBtns.delete(el);
     });
     if(activeBtns.size) btnRaf = requestAnimationFrame(stepAllBtns);
   }
 
-  /* 按下：压扁拉宽，临界阻尼快速到位、不抖 */
-  function kickBtn(el, sxTarget, syTarget){
+  /* 按下：单一 sx 弹簧柔和蓄力到拉宽值，scaleY 由体积守恒自动压扁 */
+  function kickBtn(el, sxTarget){
     if(!el) return;
     if(el.closest && el.closest('.dragging')) return;
     ensureInlineBlock(el);
     var s = getBtnSpring(el);
-    s.mode = 'press';
-    s.sx.target = sxTarget; s.sy.target = syTarget;
+    s.holding = true;
+    s.target = sxTarget;
     activeBtns.add(el);
     wakeBtns();
   }
 
-  /* 松手果冻：瞬时进入纵向拉长横向收窄过冲 (sx=0.95, sy=1.06)，
-     再用 Q 弹弹簧 k=260,c=17 温柔收敛回 (1,1)，肉眼清晰可见拉伸回弹 */
+  /* 松手：target 回到 1，欠阻尼弹簧自然过冲（横向收窄、纵向拉长）再温柔回弹 */
   function pulseBtn(el){
     if(!el) return;
     if(el.closest && el.closest('.dragging')) return;
     ensureInlineBlock(el);
     var s = getBtnSpring(el);
-    s.mode = 'release';
-    s.sx.x = SX_OS; s.sx.v = 0; s.sx.target = 1;
-    s.sy.x = SY_OS; s.sy.v = 0; s.sy.target = 1;
-    el.style.transform = 'scale(' + SX_OS.toFixed(4) + ',' + SY_OS.toFixed(4) + ')';
+    if(!s.holding && Math.abs(s.x - 1) < 0.002 && Math.abs(s.v) < 0.01){
+      // 45ms 内快速轻点：没来得及蓄力，补一个形变让弹簧立即播放回弹
+      s.x = SX_PRESS; s.v = 0;
+      renderBtn(el, s);
+    }
+    s.holding = false;
+    s.target = 1;
     activeBtns.add(el);
     wakeBtns();
   }
 
-  /* 滑屏取消 / 系统取消：临界阻尼平滑归位，不触发果冻过冲（防滑屏抖动） */
+  /* 滑屏 / 系统取消：立即归位不走果冻，杜绝划屏抖动 */
   function settleBtn(el){
     if(!el) return;
     var s = btnSprings.get(el);
     if(!s) return;
-    s.mode = 'press';
-    s.sx.target = 1; s.sy.target = 1;
-    activeBtns.add(el);
-    wakeBtns();
+    s.x = s.target = 1; s.v = 0; s.holding = false;
+    el.style.transform = '';
+    activeBtns.delete(el);
   }
 
-  /* 滑动防误触：pointerdown 后延迟 45ms 才触发压扁；
-     期间 pointermove 位移超过 5px（滑屏）立即取消触发、平滑归位、不抖动；
-     松手（含 45ms 内快速轻点）统一进入果冻过冲回弹 */
+  /* 滑动防误触：pointerdown 后延迟 45ms 才蓄力；期间移动超过 5px 立即取消；
+     松手（含 45ms 内快速轻点）统一交给同一根弹簧回弹 */
   var PRESS_DELAY = 45, MOVE_TOL = 5;
   var press = null;
   function endPress(settle){
@@ -3043,7 +3116,6 @@ input[type="range"]:active::-moz-range-thumb{
     var p = {
       el: el, id: e.pointerId, x: e.clientX, y: e.clientY,
       sx: isIcon ? SX_ICON_PRESS : SX_PRESS,
-      sy: isIcon ? SY_ICON_PRESS : SY_PRESS,
       timer: 0, fired: false
     };
     press = p;
@@ -3051,38 +3123,40 @@ input[type="range"]:active::-moz-range-thumb{
       p.timer = 0;
       if(press !== p) return;
       p.fired = true;
-      kickBtn(p.el, p.sx, p.sy);
+      kickBtn(p.el, p.sx);
     }, PRESS_DELAY);
   }, true);
 
   document.addEventListener('pointermove', function(e){
     if(!press || (e.pointerId != null && e.pointerId !== press.id)) return;
     if(Math.abs(e.clientX - press.x) > MOVE_TOL || Math.abs(e.clientY - press.y) > MOVE_TOL){
-      endPress(true); // 滑屏：取消触发并平滑归位，列表不再抖动
+      endPress(true); // 滑屏：取消蓄力并立即归位，列表不再抖动
     }
   }, true);
 
   function releaseBtn(e){
     if(!press || (e && e.pointerId != null && e.pointerId !== press.id)) return;
     var p = press;
-    endPress(false);      // 清 timer，不提前归位
-    pulseBtn(p.el);       // 松手进入果冻过冲 → Q 弹收敛回 (1,1)
+    endPress(false);
+    pulseBtn(p.el);
   }
   document.addEventListener('pointerup', releaseBtn, true);
   document.addEventListener('pointercancel', function(e){
     if(!press || (e && e.pointerId != null && e.pointerId !== press.id)) return;
-    endPress(true);       // 系统取消手势：只平滑归位，不补果冻脉冲
+    endPress(true);
   }, true);
 
   /* 4. 全局扫描与 DOM 变化监听 */
   function scanAll(){
     document.querySelectorAll('input[type="range"]').forEach(syncRange);
+    discoverAutoDocks();
     var idx = 0;
     DOCK_KEYS.forEach(function(pair){
       document.querySelectorAll(pair[0]).forEach(function(box){
         syncDockPill(box, getBoxKey(box, idx++));
       });
     });
+    autoDocks.forEach(function(box){ syncDockPill(box, getAutoId(box)); });
   }
 
   /* 键盘弹出期间锁定 Dock 胶囊重测：输入框聚焦时，键盘滑出动画会让布局逐帧变化，
@@ -3106,9 +3180,7 @@ input[type="range"]:active::-moz-range-thumb{
   document.addEventListener('input', function(e){ if(e.target && e.target.type === 'range') syncRange(e.target); }, true);
   document.addEventListener('change', function(e){ if(e.target && e.target.type === 'range') syncRange(e.target); }, true);
   document.addEventListener('click', function(e){
-    if(e.target && e.target.closest && e.target.closest(DOCK_SEL)){
-      scheduleScan();
-    }
+    if(findDockBox(e.target)) scheduleScan();
   }, true);
   /* 键盘弹出期间（输入框聚焦）忽略 window.resize 触发的 scheduleScan() */
   window.addEventListener('resize', function(){

@@ -4,11 +4,13 @@
 
 所有位移、拖拽、缩放类交互统一使用弹簧动画（spring animation），默认不回弹。拖动时必须 1:1 跟着手指，松手时用弹簧接住手指离开的速度；颜色、透明度等不挪动位置的视觉属性照常淡入淡出。
 
-本规范适用于本项目所有新增或修改的交互动画，任何位移、拖拽、缩放类交互都应遵守，不得回退为基于固定时长定时器或 CSS transition 的分段动画。
+**全局按钮与切换栏动效铁律（硬性规范）**：在本项目开发或修改任何新旧应用与子界面时，所有按钮、图标、弹窗按键以及任何横排多选/切换栏，必须直接复用聊天应用 Dock 栏（`#v-app .tabs`）同款的弹簧物理引擎，严禁自行另写其他僵硬的 CSS 过渡或独立动画参数。全站唯一弹簧参数为 **k = 210, c = 18**（ζ≈0.62 欠阻尼，松手自然过冲回弹），形变为**体积守恒果冻拉伸 scaleY = 1 / Math.sqrt(scaleX)**；拖动 1:1 跟手、松手接住手指速度。颜色、透明度等不挪位置的属性照常淡入淡出。
 
-全站所有子应用中的可点击按钮与图标（包括带 data-a、data-go、role=button 或 cursor: pointer 的中小尺寸控件，不仅限于 `<button>`）均需纳入全局弹簧按压与释放动画范围。
+本规范适用于本项目所有新增或修改的交互动画，任何位移、拖拽、缩放类交互都应遵守，不得回退为基于固定时长定时器或 CSS `transition` 的分段动画，也不得出现第二套弹簧参数。
 
-按钮按压采用**双轴独立弹簧的果冻拉伸**（scaleX / scaleY 体积守恒，而非单调等比缩放）：按下时压扁拉宽（sx≈1.05, sy≈0.87），松手或快速轻点时先纵向拉长、横向收窄过冲（sx≈0.95, sy≈1.06），再用略带 Q 弹的弹簧（k=260, c=17，阻尼比 ζ≈0.53）温柔收敛回 (1,1)，保证肉眼可见的拉伸回弹。按下阶段用临界阻尼（k=320, c=36）快速到位不抖；滑屏取消只平滑归位、不触发果冻。此效果必须覆盖子应用深层页面（钱包 / 生活 / 日记 / MCP / 聊天弹窗等）的按钮与长条按钮：深层可点控件通过优先选择器与 cursor:pointer 兜底（尺寸 ≤440×96）纳入；行内元素（display:inline）在驱动 transform 前须先转为 inline-block，否则 transform 不生效。子应用内的 Tab 切换栏（.lf-tabs / .seg2）同样接入 1:1 跟手的滑动果冻胶囊。
+**横排多选/切换栏**：全站所有横排切换栏与分段控件统一接入聊天 Dock 同款滑动果冻胶囊（`#v-app .tabs`、`.tabs2`、`.ms-nav`、`.cr-cap`、`.seg`、`.seg2`、`.wl-seg`、`.of-seg`、`.of-sub`、`.of-m3`、`.dc-tabs`、`.dy-seg`、`.iff-tabs`、`.lf-tabs`、`.lf-seg`、`.lf-flt`、`.lf-cars`、`.lf-tb`、`.mg-seg`、`.mg-skin`、`.ph-tabs`、`.profile-tabs`、`.sf-seg`、`.sh-tabs`、`.tb-bar`、`.tw-nav`、`.tw-tabs`、`.wb-scope-switch`、`.wx-tabs`、`.xk-era`、`.yt-tabs`、`.yt-nav`、`.yt-chp`、`.yt-rl`、`.mu-nav`）。此外必须有自动兜底发现：扫描横向 flex/grid、高度 ≤76px、单行不换行、直接含 ≥2 个 `<button>` 且恰好 1 个带 `.on` 的容器并纳入同一引擎，以兼容未来新应用。激活 `.has-jelly-pill` 后，原 `button.on` 的高亮背景/边框统一交由 `.mio-jelly-pill` 承接，避免双重背景；宽度自适应或可横向滚动的栏（`.lf-tabs` / `.profile-tabs`）须按 `offsetLeft / offsetWidth` 精确对齐胶囊。
+
+**普通按钮**：全站所有可点击按钮、图标、弹窗按键与深层子应用小控件（含 `button`、`[role="button"]`、`a[href]`、`summary`、`[onclick]`、`.btn`、`.pill`、`.app`、`.home-app`、`.bk`、`.ib2`、`.dl`、`.ctc-plus`、`.ms-se`、`[data-go]`、`[data-a]`、`[data-mc]`、`[data-back]`、`[data-chat]`、`[data-prof]`、`[data-tab]`、`[data-view]`、`[data-id]`、`label.chk`，以及尺寸 ≤440×96 的 `cursor:pointer` 控件）统一复用同一根 sx 弹簧：按下柔和蓄力（sx≈1.06，sy 由体积守恒自动压扁），松手 target 回到 1 借欠阻尼自然过冲（横向收窄、纵向拉长）再温柔回弹；保留 45ms 延迟 + 5px 移动取消的滑屏防误触，滑屏不抖。`display:inline` 的行内元素在驱动 transform 前须转为 `inline-block`。
 
 ## 「同步上游」标准工作流
 
