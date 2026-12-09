@@ -12,6 +12,21 @@
 
 **普通按钮**：全站所有可点击按钮、图标、弹窗按键与深层子应用小控件（含 `button`、`[role="button"]`、`a[href]`、`summary`、`[onclick]`、`.btn`、`.pill`、`.app`、`.home-app`、`.bk`、`.ib2`、`.dl`、`.ctc-plus`、`.ms-se`、`[data-go]`、`[data-a]`、`[data-mc]`、`[data-back]`、`[data-chat]`、`[data-prof]`、`[data-tab]`、`[data-view]`、`[data-id]`、`label.chk`，以及尺寸 ≤440×96 的 `cursor:pointer` 控件）统一复用同一根 sx 弹簧：按下柔和蓄力（sx≈1.06，sy 由体积守恒自动压扁），松手 target 回到 1 借欠阻尼自然过冲（横向收窄、纵向拉长）再温柔回弹；保留 45ms 延迟 + 5px 移动取消的滑屏防误触，滑屏不抖。`display:inline` 的行内元素在驱动 transform 前须转为 `inline-block`。
 
+
+## 阴影层级 Token 规范（4 级默认阴影）
+
+本项目所有新增或修改的 UI 卡片、图标、底栏、浮层，**必须调用以下 4 级默认阴影变量**，严禁自行编写单层高透明度黑影（如 `0 4px 16px rgba(0,0,0,.2)`）或与下列不一致的阴影参数。阴影算法遵循高级 UI 的多层结构：**接触阴影 + 漫反射阴影 + 冷灰基色 `rgba(15,23,42,...)` + 极细外轮廓 `0 0 0 .5px` + 内高光 `inset 0 1px 0 rgba(255,255,255,...)`**，浅色/深色主题分别定义。
+
+| Token | 层级 | 适用对象 |
+|---|---|---|
+| `--shadow-xs` | Level 1 | 桌面各页图标（`.home-app i`）、Dock 图标（`.app i`）等小图标，纯白瓷砖般轻盈 |
+| `--shadow-sm` | Level 2 | 桌面小组件（`.w` / `.recent-glass`）、设置页卡片（`.ios-group` / `.card`） |
+| `--shadow-md` | Level 3 | 主界面 Dock（`#v-home .dock`）、聊天底栏（`#v-app .tabs`）、音乐栏（`.ms-nav` / `.ms-se` / `.ms-mini`）、通讯录搜索胶囊（`.ctc-search` / `.ctc-plus`）、共读底栏（`.cr-glass`） |
+| `--shadow-lg` | Level 4 | 弹窗（`#modal > div` / `#psheet > div` / `#mssheet > div`）、操作面板（`#of-cm .ofcm-c`）、悬浮球 |
+| `--shadow-pill` | 专用 | 滑动果冻胶囊 `.mio-jelly-pill`（更轻的漫反射 + 内高光） |
+
+变量定义位于 `index.html` 的 `#mio-jelly-polish` 顶部 `:root` 与 `[data-theme="dark"]`，统一映射集中在文档末尾的 `#mio-shadow-tokens-unified` 收口样式块（用于压住历史后加载的 `!important` 重阴影）。以后开发新应用时：新增卡片优先 `--shadow-sm`，新增底栏 / 切换栏用 `--shadow-md`，新增弹窗用 `--shadow-lg`，新增图标用 `--shadow-xs`，新增滑动胶囊用 `--shadow-pill`。Dock 栏与桌面图标的浅冷灰玻璃 / 纯白瓷砖配色（浅色 `rgba(232,234,238,.76)` + `#fff` 图标，深色 `rgba(38,38,42,.68)` + `#2c2c2e` 图标）为默认视觉规范，不要回退为厚重黑边或深色投影。
+
 ## 「同步上游」标准工作流
 
 当用户说「同步上游」时，自动按以下流程执行，无需再次确认：
